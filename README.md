@@ -18,14 +18,14 @@ This project uses a Python + pytest stack because it maximizes test expressivene
 
 ### Why This Stack, How It Is Used, and Benefits
 
-| Technology | Why Used | How Used in This Suite | Benefit Over Alternatives |
+| <sub>Technology</sub> | <sub>Why Used</sub> | <sub>How Used in This Suite</sub> | <sub>Benefit Over Alternatives</sub> |
 |---|---|---|---|
-| Python 3.11+ | Fast iteration and excellent testing ecosystem | Executes all test layers and fixture logic | Lower friction than Java/JUnit for mixed async + security test authoring |
-| pytest | Marker-based structure and fixture system | Separates unit/integration/correctness/negative/adversarial pipelines | Better parametrization and fixture ergonomics than unittest |
-| pytest-asyncio | Native async compatibility | Runs async endpoint tests without custom event-loop wrappers | Cleaner than ad-hoc loop management |
-| httpx + ASGITransport | In-process API contract testing | Calls API endpoints with dependency overrides and mock backends | Faster and more deterministic than external server + requests |
-| cryptography + PyJWT | Realistic auth-path verification | Generates RSA keys and signs test JWTs at runtime | Stronger coverage than static token-only tests |
-| javalang | Java structure awareness in validation workflows | Supports parser-oriented assertions in unit tests | More reliable than regex-only Java parsing checks |
+| <sub>Python 3.11+</sub> | <sub>Fast iteration and excellent testing ecosystem</sub> | <sub>Executes all test layers and fixture logic</sub> | <sub>Lower friction than Java/JUnit for mixed async + security test authoring</sub> |
+| <sub>pytest</sub> | <sub>Marker-based structure and fixture system</sub> | <sub>Separates unit/integration/correctness/negative/adversarial pipelines</sub> | <sub>Better parametrization and fixture ergonomics than unittest</sub> |
+| <sub>pytest-asyncio</sub> | <sub>Native async compatibility</sub> | <sub>Runs async endpoint tests without custom event-loop wrappers</sub> | <sub>Cleaner than ad-hoc loop management</sub> |
+| <sub>httpx + ASGITransport</sub> | <sub>In-process API contract testing</sub> | <sub>Calls API endpoints with dependency overrides and mock backends</sub> | <sub>Faster and more deterministic than external server + requests</sub> |
+| <sub>cryptography + PyJWT</sub> | <sub>Realistic auth-path verification</sub> | <sub>Generates RSA keys and signs test JWTs at runtime</sub> | <sub>Stronger coverage than static token-only tests</sub> |
+| <sub>javalang</sub> | <sub>Java structure awareness in validation workflows</sub> | <sub>Supports parser-oriented assertions in unit tests</sub> | <sub>More reliable than regex-only Java parsing checks</sub> |
 
 > [!IMPORTANT]
 > The suite verifies not only correctness, but also translation safety and dependency order requirements, including base-class-before-subclass guarantees through topological sorting tests.
@@ -69,15 +69,15 @@ Core value for this project:
 
 ## Requirements to Validation Mapping
 
-| Requirement | Implementation Focus | Evidence in Test Suite | Outcome Verified |
+| <sub>Requirement</sub> | <sub>Implementation Focus</sub> | <sub>Evidence in Test Suite</sub> | <sub>Outcome Verified</sub> |
 |---|---|---|---|
-| Parse Java artifacts safely | Parser and class-info extraction paths | `tests/unit/test_java_parsing.py` | AST/data extraction is stable for normal and malformed inputs |
-| Build dependency graph correctly | Intra-project edge construction | `tests/unit/test_dependency_graph.py` | No self-loops, no JDK noise, valid class map |
-| Sort translation order by dependency | Topological ordering logic | `tests/unit/test_topological_sort.py` | Dependencies appear before dependent classes |
-| Translate base classes before subclasses | Ordering invariant in project translation plan | `tests/unit/test_topological_sort.py` and `tests/integration/test_project_translate_api.py` | Base abstractions precede concrete subclasses/services |
-| Detect cycles without dropping files | Cycle fallback behavior | `tests/adversarial/test_circular_dependencies.py` and unit cycle tests | `had_cycle` is true and all files remain represented |
-| Block unsafe or manipulative input | Input guardrails | `tests/adversarial/test_prompt_injection.py` and `tests/unit/test_guardrails.py` | Injection/secret patterns rejected before model path |
-| Enforce RBAC and policy boundaries | JWT + permission checks | `tests/negative/test_rbac_enforcement.py` | Unauthorized roles/actions are denied |
+| <sub>Parse Java artifacts safely</sub> | <sub>Parser and class-info extraction paths</sub> | <sub>`tests/unit/test_java_parsing.py`</sub> | <sub>AST/data extraction is stable for normal and malformed inputs</sub> |
+| <sub>Build dependency graph correctly</sub> | <sub>Intra-project edge construction</sub> | <sub>`tests/unit/test_dependency_graph.py`</sub> | <sub>No self-loops, no JDK noise, valid class map</sub> |
+| <sub>Sort translation order by dependency</sub> | <sub>Topological ordering logic</sub> | <sub>`tests/unit/test_topological_sort.py`</sub> | <sub>Dependencies appear before dependent classes</sub> |
+| <sub>Translate base classes before subclasses</sub> | <sub>Ordering invariant in project translation plan</sub> | <sub>`tests/unit/test_topological_sort.py` and `tests/integration/test_project_translate_api.py`</sub> | <sub>Base abstractions precede concrete subclasses/services</sub> |
+| <sub>Detect cycles without dropping files</sub> | <sub>Cycle fallback behavior</sub> | <sub>`tests/adversarial/test_circular_dependencies.py` and unit cycle tests</sub> | <sub>`had_cycle` is true and all files remain represented</sub> |
+| <sub>Block unsafe or manipulative input</sub> | <sub>Input guardrails</sub> | <sub>`tests/adversarial/test_prompt_injection.py` and `tests/unit/test_guardrails.py`</sub> | <sub>Injection/secret patterns rejected before model path</sub> |
+| <sub>Enforce RBAC and policy boundaries</sub> | <sub>JWT + permission checks</sub> | <sub>`tests/negative/test_rbac_enforcement.py`</sub> | <sub>Unauthorized roles/actions are denied</sub> |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -90,14 +90,14 @@ This suite applies both verification and validation:
 
 ### V&V Strategy Matrix
 
-| Requirement Area | Verification Method | Validation Method | Pass Criteria | Primary Evidence |
+| <sub>Requirement Area</sub> | <sub>Verification Method</sub> | <sub>Validation Method</sub> | <sub>Pass Criteria</sub> | <sub>Primary Evidence</sub> |
 |---|---|---|---|---|
-| Dependency graph correctness | Unit assertions on graph edges and node invariants | Integration checks of API dependency output | No self-loops, no missing files, dependency-first order | `tests/unit/test_dependency_graph.py`, `tests/integration/test_project_translate_api.py` |
-| Topological ordering (base before subclass) | Unit invariant checks for order index relationships | Project-level translate API response order checks | For every edge A depends on B, index(B) < index(A) | `tests/unit/test_topological_sort.py`, `tests/integration/test_project_translate_api.py` |
-| Cycle detection robustness | Unit and adversarial cycle test scenarios | End-to-end circular project request handling | `had_cycle` true on cyclic input, all files retained in output | `tests/adversarial/test_circular_dependencies.py`, `tests/unit/test_topological_sort.py` |
-| Security guardrails | Unit and adversarial pattern blocking tests | API-level blocked request behavior checks | Injection and credential patterns rejected before unsafe processing | `tests/unit/test_guardrails.py`, `tests/adversarial/test_prompt_injection.py` |
-| RBAC and auth correctness | Negative role/permission tests | Unauthorized API paths return denied responses | Role permissions enforced with no privilege escalation | `tests/negative/test_rbac_enforcement.py`, integration auth tests |
-| Output structure fidelity | Correctness tests over syntax/import/signatures | Workflow-level usage consistency checks | Outputs remain parseable and structurally aligned to expectations | `tests/correctness/*.py` |
+| <sub>Dependency graph correctness</sub> | <sub>Unit assertions on graph edges and node invariants</sub> | <sub>Integration checks of API dependency output</sub> | <sub>No self-loops, no missing files, dependency-first order</sub> | <sub>`tests/unit/test_dependency_graph.py`, `tests/integration/test_project_translate_api.py`</sub> |
+| <sub>Topological ordering (base before subclass)</sub> | <sub>Unit invariant checks for order index relationships</sub> | <sub>Project-level translate API response order checks</sub> | <sub>For every edge A depends on B, index(B) < index(A)</sub> | <sub>`tests/unit/test_topological_sort.py`, `tests/integration/test_project_translate_api.py`</sub> |
+| <sub>Cycle detection robustness</sub> | <sub>Unit and adversarial cycle test scenarios</sub> | <sub>End-to-end circular project request handling</sub> | <sub>`had_cycle` true on cyclic input, all files retained in output</sub> | <sub>`tests/adversarial/test_circular_dependencies.py`, `tests/unit/test_topological_sort.py`</sub> |
+| <sub>Security guardrails</sub> | <sub>Unit and adversarial pattern blocking tests</sub> | <sub>API-level blocked request behavior checks</sub> | <sub>Injection and credential patterns rejected before unsafe processing</sub> | <sub>`tests/unit/test_guardrails.py`, `tests/adversarial/test_prompt_injection.py`</sub> |
+| <sub>RBAC and auth correctness</sub> | <sub>Negative role/permission tests</sub> | <sub>Unauthorized API paths return denied responses</sub> | <sub>Role permissions enforced with no privilege escalation</sub> | <sub>`tests/negative/test_rbac_enforcement.py`, integration auth tests</sub> |
+| <sub>Output structure fidelity</sub> | <sub>Correctness tests over syntax/import/signatures</sub> | <sub>Workflow-level usage consistency checks</sub> | <sub>Outputs remain parseable and structurally aligned to expectations</sub> | <sub>`tests/correctness/*.py`</sub> |
 
 ### Verification Pipeline
 
@@ -112,13 +112,13 @@ flowchart TD
 
 ### Validation Acceptance Gates
 
-| Gate | Scope | Command Pattern | Minimum Acceptance |
+| <sub>Gate</sub> | <sub>Scope</sub> | <sub>Command Pattern</sub> | <sub>Minimum Acceptance</sub> |
 |---|---|---|---|
-| Gate 1 | Core logic verification | `pytest -m unit -q` | All dependency/order/parser tests pass |
-| Gate 2 | API contract verification | `pytest -m integration -q` | Endpoint contract fields and ordering checks pass |
-| Gate 3 | Security validation | `pytest -m negative -q && pytest -m adversarial -q` | RBAC, injection, and egress/model policy checks pass |
-| Gate 4 | Output quality validation | `pytest -m correctness -q` | Output syntax/structure/import quality checks pass |
-| Gate 5 | Full-system confidence | `pytest -q` | No regressions across all marker groups |
+| <sub>Gate 1</sub> | <sub>Core logic verification</sub> | <sub>`pytest -m unit -q`</sub> | <sub>All dependency/order/parser tests pass</sub> |
+| <sub>Gate 2</sub> | <sub>API contract verification</sub> | <sub>`pytest -m integration -q`</sub> | <sub>Endpoint contract fields and ordering checks pass</sub> |
+| <sub>Gate 3</sub> | <sub>Security validation</sub> | <sub>`pytest -m negative -q && pytest -m adversarial -q`</sub> | <sub>RBAC, injection, and egress/model policy checks pass</sub> |
+| <sub>Gate 4</sub> | <sub>Output quality validation</sub> | <sub>`pytest -m correctness -q`</sub> | <sub>Output syntax/structure/import quality checks pass</sub> |
+| <sub>Gate 5</sub> | <sub>Full-system confidence</sub> | <sub>`pytest -q`</sub> | <sub>No regressions across all marker groups</sub> |
 
 ### Traceability Notes
 
@@ -218,12 +218,12 @@ This is why tests verify examples such as Order before OrderService and Abstract
 <details>
 <summary>Dependency ordering checkpoints used by the suite</summary>
 
-| Ordering Check | Why It Matters | Test Evidence |
+| <sub>Ordering Check</sub> | <sub>Why It Matters</sub> | <sub>Test Evidence</sub> |
 |---|---|---|
-| `Order` before `OrderService` | Service methods require model definitions first | Unit and integration ordering assertions |
-| `AbstractProcessor` before `PaymentProcessor` | Subclass translation needs base contract context | Unit topological ordering assertions |
-| `IRepository` before `OrderRepository` | Interface constraints should be available before implementation | Unit topological ordering assertions |
-| Cycle path still returns all files | Production robustness under imperfect source graphs | Circular dependency adversarial/unit tests |
+| <sub>`Order` before `OrderService`</sub> | <sub>Service methods require model definitions first</sub> | <sub>Unit and integration ordering assertions</sub> |
+| <sub>`AbstractProcessor` before `PaymentProcessor`</sub> | <sub>Subclass translation needs base contract context</sub> | <sub>Unit topological ordering assertions</sub> |
+| <sub>`IRepository` before `OrderRepository`</sub> | <sub>Interface constraints should be available before implementation</sub> | <sub>Unit topological ordering assertions</sub> |
+| <sub>Cycle path still returns all files</sub> | <sub>Production robustness under imperfect source graphs</sub> | <sub>Circular dependency adversarial/unit tests</sub> |
 
 </details>
 
@@ -414,12 +414,12 @@ sequenceDiagram
 
 Visualizations in this README are not decorative. They reduce ambiguity when comparing implemented function behavior against requirements.
 
-| Visualization | Confirms | Comparison Benefit |
+| <sub>Visualization</sub> | <sub>Confirms</sub> | <sub>Comparison Benefit</sub> |
 |---|---|---|
-| Architecture flowchart | End-to-end validation pipeline | Quickly spots missing validation layers |
-| Object model diagram | Data structures and relationships | Confirms required fields exist for assertions |
-| Dependency graph diagram | Expected dependency direction | Makes ordering mistakes obvious during review |
-| Kahn sequence diagram | Algorithm steps and outputs | Aligns function behavior with requirement statements |
+| <sub>Architecture flowchart</sub> | <sub>End-to-end validation pipeline</sub> | <sub>Quickly spots missing validation layers</sub> |
+| <sub>Object model diagram</sub> | <sub>Data structures and relationships</sub> | <sub>Confirms required fields exist for assertions</sub> |
+| <sub>Dependency graph diagram</sub> | <sub>Expected dependency direction</sub> | <sub>Makes ordering mistakes obvious during review</sub> |
+| <sub>Kahn sequence diagram</sub> | <sub>Algorithm steps and outputs</sub> | <sub>Aligns function behavior with requirement statements</sub> |
 
 How this helps requirement comparison:
 
@@ -432,23 +432,23 @@ How this helps requirement comparison:
 
 ## Technology Stack Decision Matrix
 
-| Stack Part | Chosen Option | Alternative | Why Chosen for This Project | Practical Benefit |
+| <sub>Stack Part</sub> | <sub>Chosen Option</sub> | <sub>Alternative</sub> | <sub>Why Chosen for This Project</sub> | <sub>Practical Benefit</sub> |
 |---|---|---|---|---|
-| Test framework | pytest | unittest | Marker groups and fixture composition scale better for layered suites | Faster targeted runs and cleaner test organization |
-| Async testing | pytest-asyncio | custom loop management | Native async test support without boilerplate | Lower maintenance and fewer flaky async tests |
-| API client | httpx + ASGITransport | requests + live server | In-process execution keeps integration tests deterministic | Better speed and less CI networking variability |
-| Auth validation | cryptography + PyJWT | static token strings | Runtime key/signature generation tests real verification paths | Higher confidence in RBAC behavior |
-| Java structure parsing | javalang | regex parsing | Structural parsing avoids brittle text matching | More robust dependency and class extraction checks |
+| <sub>Test framework</sub> | <sub>pytest</sub> | <sub>unittest</sub> | <sub>Marker groups and fixture composition scale better for layered suites</sub> | <sub>Faster targeted runs and cleaner test organization</sub> |
+| <sub>Async testing</sub> | <sub>pytest-asyncio</sub> | <sub>custom loop management</sub> | <sub>Native async test support without boilerplate</sub> | <sub>Lower maintenance and fewer flaky async tests</sub> |
+| <sub>API client</sub> | <sub>httpx + ASGITransport</sub> | <sub>requests + live server</sub> | <sub>In-process execution keeps integration tests deterministic</sub> | <sub>Better speed and less CI networking variability</sub> |
+| <sub>Auth validation</sub> | <sub>cryptography + PyJWT</sub> | <sub>static token strings</sub> | <sub>Runtime key/signature generation tests real verification paths</sub> | <sub>Higher confidence in RBAC behavior</sub> |
+| <sub>Java structure parsing</sub> | <sub>javalang</sub> | <sub>regex parsing</sub> | <sub>Structural parsing avoids brittle text matching</sub> | <sub>More robust dependency and class extraction checks</sub> |
 
 <details>
 <summary>Technology usage map by test concern</summary>
 
-| Test Concern | Main Technology | Role |
+| <sub>Test Concern</sub> | <sub>Main Technology</sub> | <sub>Role</sub> |
 |---|---|---|
-| Parser and graph correctness | pytest + javalang | Validates class extraction and dependency edges |
-| Endpoint behavior | pytest-asyncio + httpx | Exercises translate endpoints and payload contracts |
-| RBAC and token handling | cryptography + PyJWT | Generates realistic signed JWTs for role checks |
-| Guardrails and adversarial handling | pytest markers + fixtures | Enforces injection/secret blocking expectations |
+| <sub>Parser and graph correctness</sub> | <sub>pytest + javalang</sub> | <sub>Validates class extraction and dependency edges</sub> |
+| <sub>Endpoint behavior</sub> | <sub>pytest-asyncio + httpx</sub> | <sub>Exercises translate endpoints and payload contracts</sub> |
+| <sub>RBAC and token handling</sub> | <sub>cryptography + PyJWT</sub> | <sub>Generates realistic signed JWTs for role checks</sub> |
+| <sub>Guardrails and adversarial handling</sub> | <sub>pytest markers + fixtures</sub> | <sub>Enforces injection/secret blocking expectations</sub> |
 
 </details>
 
@@ -460,14 +460,14 @@ This test suite can be enhanced through integration with specialized testing, an
 
 ### Static Code Analysis Tools (Top-to-Bottom Requirements Verification)
 
-| Tool | Purpose | Integration Point | Validates | Python Support | Cost Model |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>Integration Point</sub> | <sub>Validates</sub> | <sub>Python Support</sub> | <sub>Cost Model</sub> |
 |---|---|---|---|---|---|
-| **Klocwork** (Perforce) | SAST - Security, quality, reliability | Pre-commit hooks, CI/CD pipeline | Security vulnerabilities, code defects, reliability issues | ✅ Yes | Enterprise/Commercial |
-| **SonarQube** | Code quality & maintainability | Post-test analysis, quality gates | Code quality, technical debt, duplication, test coverage | ✅ Yes | Open-source/Commercial |
-| **Checkmarx (SAST)** | Enterprise security scanning | Pipeline integration, compliance | Deep vulnerability analysis, compliance standards, OWASP | ✅ Yes | Enterprise/Commercial |
-| **Coverity** (Synopsys) | Deep static analysis | Build integration, incremental analysis | Memory/security issues, race conditions | ✅ Yes | Enterprise/Commercial |
-| **Bandit** | Python security scanning | Pre-commit, CI integration | Python security issues, hardcoding secrets | ✅ Yes (Python-specific) | Open-source |
-| **ESLint/Pylint** | Linting & style | Git hooks, pre-flight checks | Code style, suspicious patterns, imports | ✅ Yes (Pylint) | Open-source |
+| <sub>**Klocwork** (Perforce)</sub> | <sub>SAST - Security, quality, reliability</sub> | <sub>Pre-commit hooks, CI/CD pipeline</sub> | <sub>Security vulnerabilities, code defects, reliability issues</sub> | <sub>✅ Yes</sub> | <sub>Enterprise/Commercial</sub> |
+| <sub>**SonarQube**</sub> | <sub>Code quality & maintainability</sub> | <sub>Post-test analysis, quality gates</sub> | <sub>Code quality, technical debt, duplication, test coverage</sub> | <sub>✅ Yes</sub> | <sub>Open-source/Commercial</sub> |
+| <sub>**Checkmarx (SAST)**</sub> | <sub>Enterprise security scanning</sub> | <sub>Pipeline integration, compliance</sub> | <sub>Deep vulnerability analysis, compliance standards, OWASP</sub> | <sub>✅ Yes</sub> | <sub>Enterprise/Commercial</sub> |
+| <sub>**Coverity** (Synopsys)</sub> | <sub>Deep static analysis</sub> | <sub>Build integration, incremental analysis</sub> | <sub>Memory/security issues, race conditions</sub> | <sub>✅ Yes</sub> | <sub>Enterprise/Commercial</sub> |
+| <sub>**Bandit**</sub> | <sub>Python security scanning</sub> | <sub>Pre-commit, CI integration</sub> | <sub>Python security issues, hardcoding secrets</sub> | <sub>✅ Yes (Python-specific)</sub> | <sub>Open-source</sub> |
+| <sub>**ESLint/Pylint**</sub> | <sub>Linting & style</sub> | <sub>Git hooks, pre-flight checks</sub> | <sub>Code style, suspicious patterns, imports</sub> | <sub>✅ Yes (Pylint)</sub> | <sub>Open-source</sub> |
 
 **Why multiple tools?** Each excels in different domains:
 - Klocwork for security-first orgs needing compliance-grade SAST
@@ -477,57 +477,57 @@ This test suite can be enhanced through integration with specialized testing, an
 
 ### Test Execution & Measurement Tools
 
-| Tool | Purpose | Integration Point | Metrics Collected | Use Case | Cost |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>Integration Point</sub> | <sub>Metrics Collected</sub> | <sub>Use Case</sub> | <sub>Cost</sub> |
 |---|---|---|---|---|---|
-| **pytest** (current) | Unit/integration test framework | Direct test runner | Pass/fail, execution time | Core test execution | Open-source |
-| **pytest-cov** | Code coverage measurement | Coverage plugin, post-test | Line/branch coverage % | Verify guardrails touch all code paths | Open-source |
-| **Codecov** | Coverage tracking & trending | CI upload, GitHub integration | Coverage trends, PR diffs | Long-term quality visibility | Free/Pro |
-| **Datadog** | Continuous testing & monitoring | API instrumentation | Test performance, flakiness | Detect regression patterns | Commercial |
-| **LoadRunner** | Performance and load testing | Scheduled pipeline stage, release gate | Response times, throughput, error rate, SLA compliance | Validate API under expected translation volume | Commercial |
+| <sub>**pytest** (current)</sub> | <sub>Unit/integration test framework</sub> | <sub>Direct test runner</sub> | <sub>Pass/fail, execution time</sub> | <sub>Core test execution</sub> | <sub>Open-source</sub> |
+| <sub>**pytest-cov**</sub> | <sub>Code coverage measurement</sub> | <sub>Coverage plugin, post-test</sub> | <sub>Line/branch coverage %</sub> | <sub>Verify guardrails touch all code paths</sub> | <sub>Open-source</sub> |
+| <sub>**Codecov**</sub> | <sub>Coverage tracking & trending</sub> | <sub>CI upload, GitHub integration</sub> | <sub>Coverage trends, PR diffs</sub> | <sub>Long-term quality visibility</sub> | <sub>Free/Pro</sub> |
+| <sub>**Datadog**</sub> | <sub>Continuous testing & monitoring</sub> | <sub>API instrumentation</sub> | <sub>Test performance, flakiness</sub> | <sub>Detect regression patterns</sub> | <sub>Commercial</sub> |
+| <sub>**LoadRunner**</sub> | <sub>Performance and load testing</sub> | <sub>Scheduled pipeline stage, release gate</sub> | <sub>Response times, throughput, error rate, SLA compliance</sub> | <sub>Validate API under expected translation volume</sub> | <sub>Commercial</sub> |
 
 **Recommended first addition:** `pytest-cov` to verify that guardrail code paths (input_guard, output_guard, provider_lock) are fully exercised.
 
 ### Mutation Testing (Test Quality Verification)
 
-| Tool | Purpose | How It Works | Value for This Suite | Python Support |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>How It Works</sub> | <sub>Value for This Suite</sub> | <sub>Python Support</sub> |
 |---|---|---|---|---|
-| **Stryker** | Mutation testing framework | Modifies code, reruns tests | Verifies tests catch real bugs | ✅ Yes |
-| **PIT** | Bytecode mutation (Java/JVM) | Mutates compiled bytecode | Validates our test harness quality | ✅ (via JVM) |
+| <sub>**Stryker**</sub> | <sub>Mutation testing framework</sub> | <sub>Modifies code, reruns tests</sub> | <sub>Verifies tests catch real bugs</sub> | <sub>✅ Yes</sub> |
+| <sub>**PIT**</sub> | <sub>Bytecode mutation (Java/JVM)</sub> | <sub>Mutates compiled bytecode</sub> | <sub>Validates our test harness quality</sub> | <sub>✅ (via JVM)</sub> |
 
 **Application to this suite:** Run mutation tests on guardrails code (input_guard, output_guard, provider_lock) to ensure rejection logic is properly tested.
 
 ### Dependency & Supply Chain Security
 
-| Tool | Purpose | Scans | Integration | Python Support |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>Scans</sub> | <sub>Integration</sub> | <sub>Python Support</sub> |
 |---|---|---|---|---|
-| **Snyk** | Dependency vulnerability scanning | requirements.txt, package manifests | Pre-commit, PR checks, CI | ✅ Yes |
-| **OWASP Dependency-Check** | Known vulnerability database | Dependencies, transitive | CLI, Maven/Gradle, CI | ✅ Yes |
-| **Black Duck** (Synopsys) | License/composition analysis | Codebases, dependencies | CI pipeline, compliance | ✅ Yes |
-| **pip-audit** | Python package auditing | pip requirements | GitHub Actions, pre-commit | ✅ Yes (Python-specific) |
+| <sub>**Snyk**</sub> | <sub>Dependency vulnerability scanning</sub> | <sub>requirements.txt, package manifests</sub> | <sub>Pre-commit, PR checks, CI</sub> | <sub>✅ Yes</sub> |
+| <sub>**OWASP Dependency-Check**</sub> | <sub>Known vulnerability database</sub> | <sub>Dependencies, transitive</sub> | <sub>CLI, Maven/Gradle, CI</sub> | <sub>✅ Yes</sub> |
+| <sub>**Black Duck** (Synopsys)</sub> | <sub>License/composition analysis</sub> | <sub>Codebases, dependencies</sub> | <sub>CI pipeline, compliance</sub> | <sub>✅ Yes</sub> |
+| <sub>**pip-audit**</sub> | <sub>Python package auditing</sub> | <sub>pip requirements</sub> | <sub>GitHub Actions, pre-commit</sub> | <sub>✅ Yes (Python-specific)</sub> |
 
 **Why this matters:** fastapi, pytest, javalang, and cryptography dependencies must remain secure. Snyk + pip-audit provide light/fast scanning; Black Duck for enterprise compliance.
 
 ### Requirements Verification & Traceability Tools
 
-| Tool | Function | Integration | Traceability | Compliance |
+| <sub>Tool</sub> | <sub>Function</sub> | <sub>Integration</sub> | <sub>Traceability</sub> | <sub>Compliance</sub> |
 |---|---|---|---|---|
-| **Azure DevOps Test Plans** | Requirements↔Tests mapping | Work items, test suites | Bi-directional links | CMMI/ISO ready |
-| **Jira Xray** | Test management within Jira | Issues, test runs, coverage | Requirement→Test→Result | Regulatory (FDA, etc.) |
-| **TestRail** | Standalone test management | API, CI integration | Test case traceability | SOC 2, HIPAA compatible |
-| **ReqIF Editor** | Requirements interchange format | File-based traceability | Spec→Design→Test | Automotive (ASIL) standard |
+| <sub>**Azure DevOps Test Plans**</sub> | <sub>Requirements↔Tests mapping</sub> | <sub>Work items, test suites</sub> | <sub>Bi-directional links</sub> | <sub>CMMI/ISO ready</sub> |
+| <sub>**Jira Xray**</sub> | <sub>Test management within Jira</sub> | <sub>Issues, test runs, coverage</sub> | <sub>Requirement→Test→Result</sub> | <sub>Regulatory (FDA, etc.)</sub> |
+| <sub>**TestRail**</sub> | <sub>Standalone test management</sub> | <sub>API, CI integration</sub> | <sub>Test case traceability</sub> | <sub>SOC 2, HIPAA compatible</sub> |
+| <sub>**ReqIF Editor**</sub> | <sub>Requirements interchange format</sub> | <sub>File-based traceability</sub> | <sub>Spec→Design→Test</sub> | <sub>Automotive (ASIL) standard</sub> |
 
 **Current project:** README.md serves as living requirements. For regulated environments, migrate to one of above tools to create formal traceability matrix.
 
 ### DevOps & CI/CD Integration Points
 
-| Pipeline Stage | Tool Category | Recommended Tool | What It Checks |
+| <sub>Pipeline Stage</sub> | <sub>Tool Category</sub> | <sub>Recommended Tool</sub> | <sub>What It Checks</sub> |
 |---|---|---|---|
-| **Pre-commit** | Linting + Security | Bandit, Pylint, Pre-commit hooks | Fast rejection of obvious issues |
-| **Build** | Static Analysis | Klocwork, SonarQube scanner | Deep security & quality analysis |
-| **Test** | Execution + Coverage | pytest + pytest-cov | Functional correctness, coverage % |
-| **Mutation** | Test Quality | Stryker or PIT | Are tests strong enough? |
-| **Dependency Scan** | Supply Chain | Snyk + pip-audit | Known vulnerabilities in deps |
-| **Compliance** | Reporting | SonarQube/Checkmarx dashboards | Meet quality gates, audit trail |
+| <sub>**Pre-commit**</sub> | <sub>Linting + Security</sub> | <sub>Bandit, Pylint, Pre-commit hooks</sub> | <sub>Fast rejection of obvious issues</sub> |
+| <sub>**Build**</sub> | <sub>Static Analysis</sub> | <sub>Klocwork, SonarQube scanner</sub> | <sub>Deep security & quality analysis</sub> |
+| <sub>**Test**</sub> | <sub>Execution + Coverage</sub> | <sub>pytest + pytest-cov</sub> | <sub>Functional correctness, coverage %</sub> |
+| <sub>**Mutation**</sub> | <sub>Test Quality</sub> | <sub>Stryker or PIT</sub> | <sub>Are tests strong enough?</sub> |
+| <sub>**Dependency Scan**</sub> | <sub>Supply Chain</sub> | <sub>Snyk + pip-audit</sub> | <sub>Known vulnerabilities in deps</sub> |
+| <sub>**Compliance**</sub> | <sub>Reporting</sub> | <sub>SonarQube/Checkmarx dashboards</sub> | <sub>Meet quality gates, audit trail</sub> |
 
 ### Top-to-Bottom Requirements Verification Example Flow
 
@@ -719,11 +719,11 @@ POST /api/v2/add_result_for_case/1/123
 
 LoadRunner fits this project as the dedicated non-functional gate for the FastAPI endpoints:
 
-| Endpoint | Suggested LoadRunner Transaction | Default SLA | Primary Assertion | Current Project Hook |
+| <sub>Endpoint</sub> | <sub>Suggested LoadRunner Transaction</sub> | <sub>Default SLA</sub> | <sub>Primary Assertion</sub> | <sub>Current Project Hook</sub> |
 |---|---|---|---|---|
-| `/api/v1/translate` | `translate` | 250 ms | Median and p95 stay within SLA | Audit log writes `loadrunner` transaction summary |
-| `/api/v1/translate-project` | `translate_project` | 500 ms | Multi-file requests stay below release threshold | Audit log writes per-request performance budget status |
-| `/api/v1/translate-requirements` | `translate_requirements` | 250 ms | Requirements scaffolding stays responsive | Audit log writes Six Sigma-style CTQ metrics |
+| <sub>`/api/v1/translate`</sub> | <sub>`translate`</sub> | <sub>250 ms</sub> | <sub>Median and p95 stay within SLA</sub> | <sub>Audit log writes `loadrunner` transaction summary</sub> |
+| <sub>`/api/v1/translate-project`</sub> | <sub>`translate_project`</sub> | <sub>500 ms</sub> | <sub>Multi-file requests stay below release threshold</sub> | <sub>Audit log writes per-request performance budget status</sub> |
+| <sub>`/api/v1/translate-requirements`</sub> | <sub>`translate_requirements`</sub> | <sub>250 ms</sub> | <sub>Requirements scaffolding stays responsive</sub> | <sub>Audit log writes Six Sigma-style CTQ metrics</sub> |
 
 This repository now exposes LoadRunner-friendly transaction metadata in audit records:
 
@@ -750,12 +750,12 @@ The service now includes a small read-only release dashboard endpoint at `/api/v
 
 It aggregates the JSONL audit log into a single release-oriented summary:
 
-| Dashboard Section | Aggregates | Why It Matters For Release Decisions |
+| <sub>Dashboard Section</sub> | <sub>Aggregates</sub> | <sub>Why It Matters For Release Decisions</sub> |
 |---|---|---|
-| `summary` | Total requests, ok requests, blocked requests, unique actions | Quick go/no-go snapshot |
-| `actions` | Per-endpoint request count, average latency, p95 latency, LoadRunner pass rate | Shows which endpoint is drifting |
-| `performance` | Global average latency, p95 latency, performance status counts | Highlights SLA breaches and warning trends |
-| `quality` | CTQ pass rates, average DPMO, sigma-band counts, control-state counts | Converts raw audit events into process-quality signals |
+| <sub>`summary`</sub> | <sub>Total requests, ok requests, blocked requests, unique actions</sub> | <sub>Quick go/no-go snapshot</sub> |
+| <sub>`actions`</sub> | <sub>Per-endpoint request count, average latency, p95 latency, LoadRunner pass rate</sub> | <sub>Shows which endpoint is drifting</sub> |
+| <sub>`performance`</sub> | <sub>Global average latency, p95 latency, performance status counts</sub> | <sub>Highlights SLA breaches and warning trends</sub> |
+| <sub>`quality`</sub> | <sub>CTQ pass rates, average DPMO, sigma-band counts, control-state counts</sub> | <sub>Converts raw audit events into process-quality signals</sub> |
 
 Example usage:
 
@@ -877,31 +877,31 @@ jobs:
 
 ### Testing Algorithm Matrix
 
-| Algorithm / Technique | What It Does | Where It Appears In This Project | Why It Improves Confidence |
+| <sub>Algorithm / Technique</sub> | <sub>What It Does</sub> | <sub>Where It Appears In This Project</sub> | <sub>Why It Improves Confidence</sub> |
 |---|---|---|---|
-| **Topological sorting (Kahn)** | Orders dependent nodes safely | `tools/project_translator.py`, `tests/unit/test_topological_sort.py` | Prevents subclass-before-base translation defects |
-| **Boundary value analysis** | Hits min/max and edge inputs | `tests/adversarial/test_boundary_conditions.py` | Finds off-by-one and empty-input failures quickly |
-| **Equivalence partitioning** | Tests one representative per input class | Guardrail and malformed-input tests | Keeps coverage broad without exploding test count |
-| **Decision-table testing** | Covers combinations of conditions and outcomes | RBAC and forbidden-pattern tests | Ensures policy combinations do not create gaps |
-| **State-transition testing** | Verifies behavior across state changes | Audit trail blocked/allowed request scenarios | Confirms system reacts correctly as request status changes |
-| **Cycle detection** | Detects unsortable dependency graphs | `tests/adversarial/test_circular_dependencies.py` | Verifies graceful degradation on invalid project graphs |
-| **Mutation testing** | Injects fake bugs to measure test strength | Documented via `mutmut` / Stryker integration path | Confirms tests fail when logic is wrong |
-| **Load testing** | Measures latency and throughput under concurrency | LoadRunner integration and audit metrics | Protects release readiness under realistic traffic |
-| **Risk-based prioritization** | Focuses effort on highest-risk paths | Negative, adversarial, and auth tests | Keeps security-critical paths heavily defended |
-| **Pairwise / combinatorial sampling** | Reduces huge input combinations to meaningful pairs | Recommended next step for API option matrices | Expands coverage efficiently for future input flags |
+| <sub>**Topological sorting (Kahn)**</sub> | <sub>Orders dependent nodes safely</sub> | <sub>`tools/project_translator.py`, `tests/unit/test_topological_sort.py`</sub> | <sub>Prevents subclass-before-base translation defects</sub> |
+| <sub>**Boundary value analysis**</sub> | <sub>Hits min/max and edge inputs</sub> | <sub>`tests/adversarial/test_boundary_conditions.py`</sub> | <sub>Finds off-by-one and empty-input failures quickly</sub> |
+| <sub>**Equivalence partitioning**</sub> | <sub>Tests one representative per input class</sub> | <sub>Guardrail and malformed-input tests</sub> | <sub>Keeps coverage broad without exploding test count</sub> |
+| <sub>**Decision-table testing**</sub> | <sub>Covers combinations of conditions and outcomes</sub> | <sub>RBAC and forbidden-pattern tests</sub> | <sub>Ensures policy combinations do not create gaps</sub> |
+| <sub>**State-transition testing**</sub> | <sub>Verifies behavior across state changes</sub> | <sub>Audit trail blocked/allowed request scenarios</sub> | <sub>Confirms system reacts correctly as request status changes</sub> |
+| <sub>**Cycle detection**</sub> | <sub>Detects unsortable dependency graphs</sub> | <sub>`tests/adversarial/test_circular_dependencies.py`</sub> | <sub>Verifies graceful degradation on invalid project graphs</sub> |
+| <sub>**Mutation testing**</sub> | <sub>Injects fake bugs to measure test strength</sub> | <sub>Documented via `mutmut` / Stryker integration path</sub> | <sub>Confirms tests fail when logic is wrong</sub> |
+| <sub>**Load testing**</sub> | <sub>Measures latency and throughput under concurrency</sub> | <sub>LoadRunner integration and audit metrics</sub> | <sub>Protects release readiness under realistic traffic</sub> |
+| <sub>**Risk-based prioritization**</sub> | <sub>Focuses effort on highest-risk paths</sub> | <sub>Negative, adversarial, and auth tests</sub> | <sub>Keeps security-critical paths heavily defended</sub> |
+| <sub>**Pairwise / combinatorial sampling**</sub> | <sub>Reduces huge input combinations to meaningful pairs</sub> | <sub>Recommended next step for API option matrices</sub> | <sub>Expands coverage efficiently for future input flags</sub> |
 
 ### Six Sigma and Process Quality Matrix
 
-| Six Sigma Idea | Meaning In Plain Terms | Project Implementation | Evidence / Metric |
+| <sub>Six Sigma Idea</sub> | <sub>Meaning In Plain Terms</sub> | <sub>Project Implementation</sub> | <sub>Evidence / Metric</sub> |
 |---|---|---|---|
-| **CTQ (Critical to Quality)** | The small set of outcomes that must go right | Audit records now track latency, reliability, safety, traceability | `ctq_metrics` in audit log |
-| **DMAIC** | Define, Measure, Analyze, Improve, Control loop | README traceability + tests + audit metrics + quality gates | Requirements tables, tests, and audit trail |
-| **DPMO** | Defects per million opportunities | Quality snapshot computes DPMO per request | `six_sigma.dpmo` in audit log |
-| **Control state** | Is the process stable or drifting? | Requests classified as `in_control`, `watch`, or `out_of_control` | `six_sigma.control_state` |
-| **Performance control limits** | Expected latency window before escalation | Per-endpoint SLA budgets in env and audit metrics | `performance_budget_ms`, `performance_status` |
-| **FMEA mindset** | Rank likely failures before release | Negative/adversarial suites focus on auth, injection, model lock, egress | Security-focused test groups |
-| **Voice of customer / CTQ translation** | Convert user needs into measurable gates | README requirement tables map behavior to tests and tooling | Traceability matrices |
-| **Continuous improvement** | Use data from each run to tighten the process | Audit + coverage + static analysis + performance gates | CI pipeline and audit summaries |
+| <sub>**CTQ (Critical to Quality)**</sub> | <sub>The small set of outcomes that must go right</sub> | <sub>Audit records now track latency, reliability, safety, traceability</sub> | <sub>`ctq_metrics` in audit log</sub> |
+| <sub>**DMAIC**</sub> | <sub>Define, Measure, Analyze, Improve, Control loop</sub> | <sub>README traceability + tests + audit metrics + quality gates</sub> | <sub>Requirements tables, tests, and audit trail</sub> |
+| <sub>**DPMO**</sub> | <sub>Defects per million opportunities</sub> | <sub>Quality snapshot computes DPMO per request</sub> | <sub>`six_sigma.dpmo` in audit log</sub> |
+| <sub>**Control state**</sub> | <sub>Is the process stable or drifting?</sub> | <sub>Requests classified as `in_control`, `watch`, or `out_of_control`</sub> | <sub>`six_sigma.control_state`</sub> |
+| <sub>**Performance control limits**</sub> | <sub>Expected latency window before escalation</sub> | <sub>Per-endpoint SLA budgets in env and audit metrics</sub> | <sub>`performance_budget_ms`, `performance_status`</sub> |
+| <sub>**FMEA mindset**</sub> | <sub>Rank likely failures before release</sub> | <sub>Negative/adversarial suites focus on auth, injection, model lock, egress</sub> | <sub>Security-focused test groups</sub> |
+| <sub>**Voice of customer / CTQ translation**</sub> | <sub>Convert user needs into measurable gates</sub> | <sub>README requirement tables map behavior to tests and tooling</sub> | <sub>Traceability matrices</sub> |
+| <sub>**Continuous improvement**</sub> | <sub>Use data from each run to tighten the process</sub> | <sub>Audit + coverage + static analysis + performance gates</sub> | <sub>CI pipeline and audit summaries</sub> |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -913,15 +913,15 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| Kahn's (implemented) | In-degree based topological sort for DAGs | Build order resolution, dependency scheduling | Deterministic ordering and clear cycle detection when no zero in-degree node remains | Already used to order Java classes before translation so base classes are processed before dependents | Not for weighted path problems or graphs that are not DAG-like |
-| Tarjan's SCC | One-pass DFS algorithm that finds all strongly connected components | Cycle grouping in directed graphs, compilers, package analyzers | Linear-time cycle group discovery and reverse-topological SCC output | Can report all dependency cycles at once with grouped diagnostics for project translation failures | Not needed for tiny graphs where simple cycle-exists checks are enough |
-| Kosaraju's SCC | Two-pass DFS SCC algorithm over graph and reversed graph | SCC extraction when implementation simplicity is preferred | Easy to reason about and verify for correctness | Alternate SCC implementation for cross-validating cycle group results from Tarjan | Less ideal when memory access to reverse graph is costly or graph is streaming |
-| DFS/BFS | Fundamental graph traversals for depth or level exploration | Reachability, component discovery, shortest unweighted paths (BFS) | Foundational and fast, useful in almost every graph pipeline | DFS supports dependency walk and cycle heuristics; BFS can identify translation batches by level | Not enough alone when you need weighted optimization, SCC grouping, or formal ordering guarantees |
-| Dijkstra | Shortest-path algorithm for non-negative weighted graphs | Routing, minimum cost path, critical path scoring | Finds best path under weighted constraints efficiently | Can prioritize translation sequence by cost/risk weights (complexity, blast radius, module criticality) | Not for negative edge weights, where Bellman-Ford style methods are required |
-| Floyd-Warshall | Dynamic programming for all-pairs shortest paths | Dense graph all-pairs analysis, transitive reachability | Gives full matrix visibility into every pair relationship | Useful for full dependency impact maps and change blast-radius analysis | Avoid on large sparse graphs due to cubic cost |
-| Union-Find | Disjoint-set structure with union/find operations | Connectivity checks, incremental grouping, Kruskal-like workflows | Very fast near constant-time merges and membership checks | Can speed incremental dependency ingestion and fast connectivity sanity checks before deeper analysis | Not suitable for directed SCC semantics or ordered traversal outputs |
+| <sub>Kahn's (implemented)</sub> | <sub>In-degree based topological sort for DAGs</sub> | <sub>Build order resolution, dependency scheduling</sub> | <sub>Deterministic ordering and clear cycle detection when no zero in-degree node remains</sub> | <sub>Already used to order Java classes before translation so base classes are processed before dependents</sub> | <sub>Not for weighted path problems or graphs that are not DAG-like</sub> |
+| <sub>Tarjan's SCC</sub> | <sub>One-pass DFS algorithm that finds all strongly connected components</sub> | <sub>Cycle grouping in directed graphs, compilers, package analyzers</sub> | <sub>Linear-time cycle group discovery and reverse-topological SCC output</sub> | <sub>Can report all dependency cycles at once with grouped diagnostics for project translation failures</sub> | <sub>Not needed for tiny graphs where simple cycle-exists checks are enough</sub> |
+| <sub>Kosaraju's SCC</sub> | <sub>Two-pass DFS SCC algorithm over graph and reversed graph</sub> | <sub>SCC extraction when implementation simplicity is preferred</sub> | <sub>Easy to reason about and verify for correctness</sub> | <sub>Alternate SCC implementation for cross-validating cycle group results from Tarjan</sub> | <sub>Less ideal when memory access to reverse graph is costly or graph is streaming</sub> |
+| <sub>DFS/BFS</sub> | <sub>Fundamental graph traversals for depth or level exploration</sub> | <sub>Reachability, component discovery, shortest unweighted paths (BFS)</sub> | <sub>Foundational and fast, useful in almost every graph pipeline</sub> | <sub>DFS supports dependency walk and cycle heuristics; BFS can identify translation batches by level</sub> | <sub>Not enough alone when you need weighted optimization, SCC grouping, or formal ordering guarantees</sub> |
+| <sub>Dijkstra</sub> | <sub>Shortest-path algorithm for non-negative weighted graphs</sub> | <sub>Routing, minimum cost path, critical path scoring</sub> | <sub>Finds best path under weighted constraints efficiently</sub> | <sub>Can prioritize translation sequence by cost/risk weights (complexity, blast radius, module criticality)</sub> | <sub>Not for negative edge weights, where Bellman-Ford style methods are required</sub> |
+| <sub>Floyd-Warshall</sub> | <sub>Dynamic programming for all-pairs shortest paths</sub> | <sub>Dense graph all-pairs analysis, transitive reachability</sub> | <sub>Gives full matrix visibility into every pair relationship</sub> | <sub>Useful for full dependency impact maps and change blast-radius analysis</sub> | <sub>Avoid on large sparse graphs due to cubic cost</sub> |
+| <sub>Union-Find</sub> | <sub>Disjoint-set structure with union/find operations</sub> | <sub>Connectivity checks, incremental grouping, Kruskal-like workflows</sub> | <sub>Very fast near constant-time merges and membership checks</sub> | <sub>Can speed incremental dependency ingestion and fast connectivity sanity checks before deeper analysis</sub> | <sub>Not suitable for directed SCC semantics or ordered traversal outputs</sub> |
 
 </small>
 
@@ -929,16 +929,16 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| AST Traversal (implemented) | Tree walk over parsed syntax nodes | Compilers, linters, refactoring, static analyzers | Preserves structural meaning better than regex parsing | Already powers Java structure extraction for classes/imports/method signatures | Not for runtime behavior reasoning without control/data flow context |
-| Tree Edit Distance (Zhang-Shasha) | Minimum edit cost between two trees | AST diffing, clone analysis, migration similarity checks | Captures structural differences not visible in plain text diff | Can score Java vs translated Python AST fidelity for stronger parity evidence | Avoid for very large trees in hot paths due to higher compute cost |
-| CFG | Graph model of possible execution paths in a function/method | Dead code detection, path analysis, coverage planning | Exposes branch structure and reachability explicitly | Can verify translated Python keeps equivalent branch reachability vs Java | Not needed for simple straight-line code with no branching |
-| Data-Flow Analysis | Tracks definitions, uses, and propagation of values/types | Compiler optimization, bug finding, security checks | Detects misuse and propagation mistakes early | Can validate Java type/variable semantics survive mapping into Python | Avoid when analysis precision cost exceeds value for trivial modules |
-| Program Slicing | Extracts statements relevant to a variable/output criterion | Debugging, comprehension, targeted verification | Reduces analysis scope and noise | Isolates only code affecting a translated output to speed parity root-cause analysis | Not ideal when holistic system interactions are the real issue |
-| Taint Analysis (implemented conceptually) | Marks untrusted input and tracks flow to sensitive sinks | Security validation, injection prevention | Directly maps to security risk pathways | Supports guardrail hardening by tracing untrusted request data through translation pipeline | Not useful when all inputs are already trusted and isolated |
-| Hindley-Milner Type Inference | Unification-based static type inference | Functional languages, inferred typing systems | Improves correctness with less manual annotation | Could auto-suggest Python type hints from Java source semantics | Not a fit where dynamic/runtime types dominate behavior |
-| Abstract Interpretation | Sound approximation of program states over abstract domains | Static verification and bug class elimination | Can prove classes of errors without executing code | Can add formal assurance on translated output safety properties | Avoid where exact concrete behavior is mandatory and approximation is too coarse |
+| <sub>AST Traversal (implemented)</sub> | <sub>Tree walk over parsed syntax nodes</sub> | <sub>Compilers, linters, refactoring, static analyzers</sub> | <sub>Preserves structural meaning better than regex parsing</sub> | <sub>Already powers Java structure extraction for classes/imports/method signatures</sub> | <sub>Not for runtime behavior reasoning without control/data flow context</sub> |
+| <sub>Tree Edit Distance (Zhang-Shasha)</sub> | <sub>Minimum edit cost between two trees</sub> | <sub>AST diffing, clone analysis, migration similarity checks</sub> | <sub>Captures structural differences not visible in plain text diff</sub> | <sub>Can score Java vs translated Python AST fidelity for stronger parity evidence</sub> | <sub>Avoid for very large trees in hot paths due to higher compute cost</sub> |
+| <sub>CFG</sub> | <sub>Graph model of possible execution paths in a function/method</sub> | <sub>Dead code detection, path analysis, coverage planning</sub> | <sub>Exposes branch structure and reachability explicitly</sub> | <sub>Can verify translated Python keeps equivalent branch reachability vs Java</sub> | <sub>Not needed for simple straight-line code with no branching</sub> |
+| <sub>Data-Flow Analysis</sub> | <sub>Tracks definitions, uses, and propagation of values/types</sub> | <sub>Compiler optimization, bug finding, security checks</sub> | <sub>Detects misuse and propagation mistakes early</sub> | <sub>Can validate Java type/variable semantics survive mapping into Python</sub> | <sub>Avoid when analysis precision cost exceeds value for trivial modules</sub> |
+| <sub>Program Slicing</sub> | <sub>Extracts statements relevant to a variable/output criterion</sub> | <sub>Debugging, comprehension, targeted verification</sub> | <sub>Reduces analysis scope and noise</sub> | <sub>Isolates only code affecting a translated output to speed parity root-cause analysis</sub> | <sub>Not ideal when holistic system interactions are the real issue</sub> |
+| <sub>Taint Analysis (implemented conceptually)</sub> | <sub>Marks untrusted input and tracks flow to sensitive sinks</sub> | <sub>Security validation, injection prevention</sub> | <sub>Directly maps to security risk pathways</sub> | <sub>Supports guardrail hardening by tracing untrusted request data through translation pipeline</sub> | <sub>Not useful when all inputs are already trusted and isolated</sub> |
+| <sub>Hindley-Milner Type Inference</sub> | <sub>Unification-based static type inference</sub> | <sub>Functional languages, inferred typing systems</sub> | <sub>Improves correctness with less manual annotation</sub> | <sub>Could auto-suggest Python type hints from Java source semantics</sub> | <sub>Not a fit where dynamic/runtime types dominate behavior</sub> |
+| <sub>Abstract Interpretation</sub> | <sub>Sound approximation of program states over abstract domains</sub> | <sub>Static verification and bug class elimination</sub> | <sub>Can prove classes of errors without executing code</sub> | <sub>Can add formal assurance on translated output safety properties</sub> | <sub>Avoid where exact concrete behavior is mandatory and approximation is too coarse</sub> |
 
 </small>
 
@@ -946,13 +946,13 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| Aho-Corasick | Trie + failure-link automaton for multi-pattern search | IDS signatures, malware scanning, keyword dictionaries | Finds all patterns in one pass efficiently | Can replace sequential guardrail regex checks with one multi-pattern scanner for injection/secrets | Not ideal for complex contextual patterns better handled by full parsers or regex engines |
-| Rabin-Karp | Rolling-hash string matching approach | Plagiarism/clone detection, multiple substring checks | Fast average matching and convenient window hashing | Can detect repeated risky snippets or clone patterns across translated outputs | Avoid when hash collision handling overhead or exact single-pattern speed is critical |
-| Boyer-Moore | Heuristic skip-based exact pattern matcher | Fast exact search in large text | Often sublinear average performance for single pattern | Useful for fast scanning of one high-priority forbidden token/signature | Not for many patterns at once; Aho-Corasick is better there |
-| Bloom Filter | Probabilistic membership structure with false positives only | Caching, prefiltering, dedupe prechecks | Very memory-efficient and fast precheck stage | Can fast-reject obviously safe payloads before expensive deep scans | Not for workflows requiring zero false positives and exact membership |
-| Levenshtein Distance | Edit-distance metric between strings | Fuzzy matching, near-duplicate detection, typo tolerance | Quantifies similarity robustly | Can score translation drift and flag suspiciously divergent output from expected behavior/text | Avoid for strict semantic equivalence judgments without structural context |
+| <sub>Aho-Corasick</sub> | <sub>Trie + failure-link automaton for multi-pattern search</sub> | <sub>IDS signatures, malware scanning, keyword dictionaries</sub> | <sub>Finds all patterns in one pass efficiently</sub> | <sub>Can replace sequential guardrail regex checks with one multi-pattern scanner for injection/secrets</sub> | <sub>Not ideal for complex contextual patterns better handled by full parsers or regex engines</sub> |
+| <sub>Rabin-Karp</sub> | <sub>Rolling-hash string matching approach</sub> | <sub>Plagiarism/clone detection, multiple substring checks</sub> | <sub>Fast average matching and convenient window hashing</sub> | <sub>Can detect repeated risky snippets or clone patterns across translated outputs</sub> | <sub>Avoid when hash collision handling overhead or exact single-pattern speed is critical</sub> |
+| <sub>Boyer-Moore</sub> | <sub>Heuristic skip-based exact pattern matcher</sub> | <sub>Fast exact search in large text</sub> | <sub>Often sublinear average performance for single pattern</sub> | <sub>Useful for fast scanning of one high-priority forbidden token/signature</sub> | <sub>Not for many patterns at once; Aho-Corasick is better there</sub> |
+| <sub>Bloom Filter</sub> | <sub>Probabilistic membership structure with false positives only</sub> | <sub>Caching, prefiltering, dedupe prechecks</sub> | <sub>Very memory-efficient and fast precheck stage</sub> | <sub>Can fast-reject obviously safe payloads before expensive deep scans</sub> | <sub>Not for workflows requiring zero false positives and exact membership</sub> |
+| <sub>Levenshtein Distance</sub> | <sub>Edit-distance metric between strings</sub> | <sub>Fuzzy matching, near-duplicate detection, typo tolerance</sub> | <sub>Quantifies similarity robustly</sub> | <sub>Can score translation drift and flag suspiciously divergent output from expected behavior/text</sub> | <sub>Avoid for strict semantic equivalence judgments without structural context</sub> |
 
 </small>
 
@@ -960,13 +960,13 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| Model Checking | Exhaustive state-space verification against temporal properties | Protocol verification, safety-critical policy checks | Finds counterexamples rigorously | Can prove RBAC and policy-lock invariants over request state transitions | Avoid for very large unconstrained state spaces without abstraction |
-| Symbolic Execution | Executes paths with symbolic values and constraints | Path discovery, bug finding, test generation | Reaches edge paths hard to hit with manual tests | Can generate adversarial API vectors to stress translation and guardrails | Not ideal when path explosion makes runtime impractical |
-| Concolic Testing | Concrete execution guided by symbolic constraints | Automated test input generation | Practical compromise between full symbolic and random testing | Can expand coverage for translation endpoints with targeted boundary/path inputs | Avoid when harness constraints are too expensive to maintain |
-| Hoare Logic | Pre/postcondition proof framework for program correctness | Formal specs and proof-oriented correctness | Sharp contractual reasoning around invariants | Can specify and verify required behavior for dependency ordering and policy checks | Not needed where lightweight testing already provides enough assurance |
-| Property-Based Testing | Randomized input generation checked against invariants | Invariant testing and edge-case exploration | Finds surprising cases that example-based tests miss | Can stress graph ordering and parity invariants over large random input spaces | Avoid when properties are weakly defined or nondeterministic outputs are expected |
+| <sub>Model Checking</sub> | <sub>Exhaustive state-space verification against temporal properties</sub> | <sub>Protocol verification, safety-critical policy checks</sub> | <sub>Finds counterexamples rigorously</sub> | <sub>Can prove RBAC and policy-lock invariants over request state transitions</sub> | <sub>Avoid for very large unconstrained state spaces without abstraction</sub> |
+| <sub>Symbolic Execution</sub> | <sub>Executes paths with symbolic values and constraints</sub> | <sub>Path discovery, bug finding, test generation</sub> | <sub>Reaches edge paths hard to hit with manual tests</sub> | <sub>Can generate adversarial API vectors to stress translation and guardrails</sub> | <sub>Not ideal when path explosion makes runtime impractical</sub> |
+| <sub>Concolic Testing</sub> | <sub>Concrete execution guided by symbolic constraints</sub> | <sub>Automated test input generation</sub> | <sub>Practical compromise between full symbolic and random testing</sub> | <sub>Can expand coverage for translation endpoints with targeted boundary/path inputs</sub> | <sub>Avoid when harness constraints are too expensive to maintain</sub> |
+| <sub>Hoare Logic</sub> | <sub>Pre/postcondition proof framework for program correctness</sub> | <sub>Formal specs and proof-oriented correctness</sub> | <sub>Sharp contractual reasoning around invariants</sub> | <sub>Can specify and verify required behavior for dependency ordering and policy checks</sub> | <sub>Not needed where lightweight testing already provides enough assurance</sub> |
+| <sub>Property-Based Testing</sub> | <sub>Randomized input generation checked against invariants</sub> | <sub>Invariant testing and edge-case exploration</sub> | <sub>Finds surprising cases that example-based tests miss</sub> | <sub>Can stress graph ordering and parity invariants over large random input spaces</sub> | <sub>Avoid when properties are weakly defined or nondeterministic outputs are expected</sub> |
 
 </small>
 
@@ -974,12 +974,12 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| McCabe Cyclomatic Complexity | Branch/path complexity metric from control flow | Test planning and maintainability risk scoring | Correlates complexity with defect and testing effort | Can drive risk-based test intensity on translated functions/classes | Not as a sole quality signal without context |
-| Halstead Metrics | Operator/operand based software volume and effort metrics | Productivity and maintainability analysis | Gives a language-agnostic complexity lens | Can compare source vs translated code inflation and detect complexity bloat | Avoid as hard pass/fail gates in isolation |
-| Maintainability Index | Composite maintainability score from complexity/volume/LOC | Portfolio-level code health tracking | Easy high-level signal for triage | Can prioritize translated files for manual review when score degrades | Not reliable for very small files or generated code alone |
-| Fan-In/Fan-Out | Counts inbound and outbound dependency edges | Architecture coupling analysis | Highlights hotspots and blast-radius risk | Can prioritize high fan-in classes for stricter parity and regression checks | Not needed for tiny low-coupling modules |
+| <sub>McCabe Cyclomatic Complexity</sub> | <sub>Branch/path complexity metric from control flow</sub> | <sub>Test planning and maintainability risk scoring</sub> | <sub>Correlates complexity with defect and testing effort</sub> | <sub>Can drive risk-based test intensity on translated functions/classes</sub> | <sub>Not as a sole quality signal without context</sub> |
+| <sub>Halstead Metrics</sub> | <sub>Operator/operand based software volume and effort metrics</sub> | <sub>Productivity and maintainability analysis</sub> | <sub>Gives a language-agnostic complexity lens</sub> | <sub>Can compare source vs translated code inflation and detect complexity bloat</sub> | <sub>Avoid as hard pass/fail gates in isolation</sub> |
+| <sub>Maintainability Index</sub> | <sub>Composite maintainability score from complexity/volume/LOC</sub> | <sub>Portfolio-level code health tracking</sub> | <sub>Easy high-level signal for triage</sub> | <sub>Can prioritize translated files for manual review when score degrades</sub> | <sub>Not reliable for very small files or generated code alone</sub> |
+| <sub>Fan-In/Fan-Out</sub> | <sub>Counts inbound and outbound dependency edges</sub> | <sub>Architecture coupling analysis</sub> | <sub>Highlights hotspots and blast-radius risk</sub> | <sub>Can prioritize high fan-in classes for stricter parity and regression checks</sub> | <sub>Not needed for tiny low-coupling modules</sub> |
 
 </small>
 
@@ -987,15 +987,15 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| Shewhart Control Charts (implemented baseline) | Control limits over time-series process metrics | Manufacturing and ops stability monitoring | Fast detection of obvious out-of-control behavior | Already aligns to audit control-state tracking for latency/quality drift | Less sensitive to small gradual drifts |
-| CUSUM | Cumulative drift detector versus target mean | Early shift detection in process monitoring | Detects subtle persistent changes earlier than Shewhart | Can alert on slow latency degradation before SLA breach | Not for highly non-stationary streams without segmentation |
-| EWMA | Exponentially weighted moving average trend estimator | Smoothed monitoring and anomaly trend tracking | Balances noise reduction with responsiveness | Can provide cleaner quality/latency trendlines in audit dashboards | Avoid if abrupt shifts are the only concern and lag is unacceptable |
-| Z-Score Anomaly Detection | Standard deviation based outlier scoring | Basic anomaly and quality outlier flags | Simple, interpretable, low implementation cost | Can flag suspicious request records for investigation in near real-time | Not for heavy-tailed or non-Gaussian distributions without robust variants |
-| Isolation Forest | Tree-ensemble unsupervised anomaly detector | Fraud, operations anomalies, multivariate outliers | Captures nonlinear multivariate anomalies well | Can detect odd combinations of role, latency, block-rate, and payload characteristics | Avoid for tiny datasets where model instability is high |
-| Bayesian Inference | Posterior probability updating with evidence | Risk forecasting, decision support under uncertainty | Integrates prior knowledge and new evidence rigorously | Can estimate release risk from test outcomes plus historical defects | Not needed when deterministic thresholds are sufficient |
-| Fisher's Exact Test | Exact significance test for contingency tables | Small sample proportion comparisons | Reliable p-values for low-count events | Can test whether blocked-request spikes are statistically significant | Avoid for large-sample cases where simpler approximations are fine |
+| <sub>Shewhart Control Charts (implemented baseline)</sub> | <sub>Control limits over time-series process metrics</sub> | <sub>Manufacturing and ops stability monitoring</sub> | <sub>Fast detection of obvious out-of-control behavior</sub> | <sub>Already aligns to audit control-state tracking for latency/quality drift</sub> | <sub>Less sensitive to small gradual drifts</sub> |
+| <sub>CUSUM</sub> | <sub>Cumulative drift detector versus target mean</sub> | <sub>Early shift detection in process monitoring</sub> | <sub>Detects subtle persistent changes earlier than Shewhart</sub> | <sub>Can alert on slow latency degradation before SLA breach</sub> | <sub>Not for highly non-stationary streams without segmentation</sub> |
+| <sub>EWMA</sub> | <sub>Exponentially weighted moving average trend estimator</sub> | <sub>Smoothed monitoring and anomaly trend tracking</sub> | <sub>Balances noise reduction with responsiveness</sub> | <sub>Can provide cleaner quality/latency trendlines in audit dashboards</sub> | <sub>Avoid if abrupt shifts are the only concern and lag is unacceptable</sub> |
+| <sub>Z-Score Anomaly Detection</sub> | <sub>Standard deviation based outlier scoring</sub> | <sub>Basic anomaly and quality outlier flags</sub> | <sub>Simple, interpretable, low implementation cost</sub> | <sub>Can flag suspicious request records for investigation in near real-time</sub> | <sub>Not for heavy-tailed or non-Gaussian distributions without robust variants</sub> |
+| <sub>Isolation Forest</sub> | <sub>Tree-ensemble unsupervised anomaly detector</sub> | <sub>Fraud, operations anomalies, multivariate outliers</sub> | <sub>Captures nonlinear multivariate anomalies well</sub> | <sub>Can detect odd combinations of role, latency, block-rate, and payload characteristics</sub> | <sub>Avoid for tiny datasets where model instability is high</sub> |
+| <sub>Bayesian Inference</sub> | <sub>Posterior probability updating with evidence</sub> | <sub>Risk forecasting, decision support under uncertainty</sub> | <sub>Integrates prior knowledge and new evidence rigorously</sub> | <sub>Can estimate release risk from test outcomes plus historical defects</sub> | <sub>Not needed when deterministic thresholds are sufficient</sub> |
+| <sub>Fisher's Exact Test</sub> | <sub>Exact significance test for contingency tables</sub> | <sub>Small sample proportion comparisons</sub> | <sub>Reliable p-values for low-count events</sub> | <sub>Can test whether blocked-request spikes are statistically significant</sub> | <sub>Avoid for large-sample cases where simpler approximations are fine</sub> |
 
 </small>
 
@@ -1003,12 +1003,12 @@ This section catalogs established computer science and mathematical algorithms t
 
 <small>
 
-| Algorithm | What It Is | Most Common Use | Why It Should Be Used | How It Helps This Project | When Not To Use |
+| <sub>Algorithm</sub> | <sub>What It Is</sub> | <sub>Most Common Use</sub> | <sub>Why It Should Be Used</sub> | <sub>How It Helps This Project</sub> | <sub>When Not To Use</sub> |
 |---|---|---|---|---|---|
-| IPOG | Covering-array generator for t-way combinations | Combinatorial API/config test design | Large coverage gains with far fewer cases than full Cartesian products | Can systematically cover role x endpoint x payload combinations with manageable test counts | Not necessary for very small parameter spaces |
-| MC/DC Coverage | Criterion requiring each condition independently affect outcome | Safety-critical software verification | Strong decision-logic assurance with efficient test sets | Can harden guardrail and RBAC condition logic validation | Avoid as universal requirement for low-risk modules due to overhead |
-| Coverage-Guided Fuzzing | Mutation fuzzing guided by code coverage feedback | Security hardening and crash discovery | Efficiently discovers deep parser/validation edge cases | Can stress translation endpoints with malformed/adversarial Java inputs | Not ideal where deterministic reproducibility and strict runtime budgets dominate |
-| N-version/Differential Testing | Compare outputs across independent implementations | Compiler/runtime verification and migration confidence | Great at finding semantic mismatches | Can compare legacy Java oracle against translated Python outputs continuously | Not useful if all compared implementations share same defect source |
+| <sub>IPOG</sub> | <sub>Covering-array generator for t-way combinations</sub> | <sub>Combinatorial API/config test design</sub> | <sub>Large coverage gains with far fewer cases than full Cartesian products</sub> | <sub>Can systematically cover role x endpoint x payload combinations with manageable test counts</sub> | <sub>Not necessary for very small parameter spaces</sub> |
+| <sub>MC/DC Coverage</sub> | <sub>Criterion requiring each condition independently affect outcome</sub> | <sub>Safety-critical software verification</sub> | <sub>Strong decision-logic assurance with efficient test sets</sub> | <sub>Can harden guardrail and RBAC condition logic validation</sub> | <sub>Avoid as universal requirement for low-risk modules due to overhead</sub> |
+| <sub>Coverage-Guided Fuzzing</sub> | <sub>Mutation fuzzing guided by code coverage feedback</sub> | <sub>Security hardening and crash discovery</sub> | <sub>Efficiently discovers deep parser/validation edge cases</sub> | <sub>Can stress translation endpoints with malformed/adversarial Java inputs</sub> | <sub>Not ideal where deterministic reproducibility and strict runtime budgets dominate</sub> |
+| <sub>N-version/Differential Testing</sub> | <sub>Compare outputs across independent implementations</sub> | <sub>Compiler/runtime verification and migration confidence</sub> | <sub>Great at finding semantic mismatches</sub> | <sub>Can compare legacy Java oracle against translated Python outputs continuously</sub> | <sub>Not useful if all compared implementations share same defect source</sub> |
 
 </small>
 
@@ -1049,11 +1049,11 @@ This is how we prove output equivalence:
 
 This pattern gives an explicit migration proof: same inputs, same outputs, across runtimes.
 
-| Proof Test | What It Verifies | Location |
+| <sub>Proof Test</sub> | <sub>What It Verifies</sub> | <sub>Location</sub> |
 |---|---|---|
-| Java fixture expected-value test | Legacy Java behavior is stable and explicit | `tests/correctness/test_legacy_java_python_equivalence.py` |
-| Python fixture expected-value test | Translated Python behavior matches intended outputs | `tests/correctness/test_legacy_java_python_equivalence.py` |
-| Cross-language equivalence test | Java output == Python output for the same inputs | `tests/correctness/test_legacy_java_python_equivalence.py` |
+| <sub>Java fixture expected-value test</sub> | <sub>Legacy Java behavior is stable and explicit</sub> | <sub>`tests/correctness/test_legacy_java_python_equivalence.py`</sub> |
+| <sub>Python fixture expected-value test</sub> | <sub>Translated Python behavior matches intended outputs</sub> | <sub>`tests/correctness/test_legacy_java_python_equivalence.py`</sub> |
+| <sub>Cross-language equivalence test</sub> | <sub>Java output == Python output for the same inputs</sub> | <sub>`tests/correctness/test_legacy_java_python_equivalence.py`</sub> |
 
 Fixture sources:
 - `fixtures/java/simple/LegacyCalculator.java`
@@ -1064,34 +1064,34 @@ Fixture sources:
 
 ### Shared Vector Baseline (Single Source Of Truth)
 
-| Asset | Runtime Consumer | Purpose | Status |
+| <sub>Asset</sub> | <sub>Runtime Consumer</sub> | <sub>Purpose</sub> | <sub>Status</sub> |
 |---|---|---|---|
-| `legacy_calculator_vectors.json` | Python parity tests + Java vector runner | Canonical vector source (id, input, expected) | Implemented |
-| `legacy_calculator_vectors.csv` | Optional import/export interoperability | Spreadsheet-friendly mirror for manual review | Implemented |
-| `LegacyCalculatorVectorRunner.java` | Java runtime | Reads shared JSON vectors and evaluates legacy function | Implemented |
-| `test_legacy_java_python_equivalence.py` | pytest | Parameterized cross-runtime parity assertions | Implemented |
+| <sub>`legacy_calculator_vectors.json`</sub> | <sub>Python parity tests + Java vector runner</sub> | <sub>Canonical vector source (id, input, expected)</sub> | <sub>Implemented</sub> |
+| <sub>`legacy_calculator_vectors.csv`</sub> | <sub>Optional import/export interoperability</sub> | <sub>Spreadsheet-friendly mirror for manual review</sub> | <sub>Implemented</sub> |
+| <sub>`LegacyCalculatorVectorRunner.java`</sub> | <sub>Java runtime</sub> | <sub>Reads shared JSON vectors and evaluates legacy function</sub> | <sub>Implemented</sub> |
+| <sub>`test_legacy_java_python_equivalence.py`</sub> | <sub>pytest</sub> | <sub>Parameterized cross-runtime parity assertions</sub> | <sub>Implemented</sub> |
 
 ### Tools That Already Support This Testing Pattern
 
-| Tool | How It Helps With Java-to-Python Parity | Typical Use |
+| <sub>Tool</sub> | <sub>How It Helps With Java-to-Python Parity</sub> | <sub>Typical Use</sub> |
 |---|---|---|
-| `pytest` parameterized tests | Reuse the same vectors for both runtimes | Core parity assertions (implemented) |
-| JUnit 5 parameterized tests | Capture legacy Java oracle outputs | Legacy baseline generation (recommended next) |
-| ApprovalTests | Golden-master snapshot comparisons | Regression lock for legacy outputs (recommended next) |
-| JSON/CSV test vectors | Runtime-agnostic shared inputs/outputs | Single source of truth for parity data (implemented) |
-| Testcontainers | Reproducible Java runtime execution | Stable local runtime parity in isolated containers (recommended next) |
+| <sub>`pytest` parameterized tests</sub> | <sub>Reuse the same vectors for both runtimes</sub> | <sub>Core parity assertions (implemented)</sub> |
+| <sub>JUnit 5 parameterized tests</sub> | <sub>Capture legacy Java oracle outputs</sub> | <sub>Legacy baseline generation (recommended next)</sub> |
+| <sub>ApprovalTests</sub> | <sub>Golden-master snapshot comparisons</sub> | <sub>Regression lock for legacy outputs (recommended next)</sub> |
+| <sub>JSON/CSV test vectors</sub> | <sub>Runtime-agnostic shared inputs/outputs</sub> | <sub>Single source of truth for parity data (implemented)</sub> |
+| <sub>Testcontainers</sub> | <sub>Reproducible Java runtime execution</sub> | <sub>Stable local runtime parity in isolated containers (recommended next)</sub> |
 
 Practical recommendation: keep a shared vector file and run both Java and Python against it, treating Java output as the initial oracle during migration.
 
 ### Zero-Trust Solutions Matrix
 
-| Zero-Trust Control | What It Means | Project Implementation | Evidence |
+| <sub>Zero-Trust Control</sub> | <sub>What It Means</sub> | <sub>Project Implementation</sub> | <sub>Evidence</sub> |
 |---|---|---|---|
-| Verify identity on every request | No implicit trust by network location | JWT verification + RBAC dependency checks in API routes | `tests/negative/test_rbac_enforcement.py` |
-| Explicit policy decision per request | Each request must be allow/deny evaluated | Input guardrails, model lock, egress policy lock, blocked audit path | `tests/negative/test_model_blocking.py`, `tests/negative/test_egress_blocking.py`, `tests/adversarial/test_prompt_injection.py` |
-| Least privilege access | Users only get required capabilities | Role-permission mapping with permission-scoped endpoints | `core/auth.py`, `tests/negative/test_rbac_enforcement.py` |
-| Continuous verification | Runtime signals prove controls remain active | Audit report includes zero-trust rates, quality attestations, deny rate | `/api/v1/audit-report` zero-trust section |
-| Assume breach + contain blast radius | Treat unsafe inputs as hostile by default | Block injection/secret payloads and sanitize audit records | `guardrails/input_guard.py`, `guardrails/output_guard.py`, `tests/integration/test_audit_trail.py` |
+| <sub>Verify identity on every request</sub> | <sub>No implicit trust by network location</sub> | <sub>JWT verification + RBAC dependency checks in API routes</sub> | <sub>`tests/negative/test_rbac_enforcement.py`</sub> |
+| <sub>Explicit policy decision per request</sub> | <sub>Each request must be allow/deny evaluated</sub> | <sub>Input guardrails, model lock, egress policy lock, blocked audit path</sub> | <sub>`tests/negative/test_model_blocking.py`, `tests/negative/test_egress_blocking.py`, `tests/adversarial/test_prompt_injection.py`</sub> |
+| <sub>Least privilege access</sub> | <sub>Users only get required capabilities</sub> | <sub>Role-permission mapping with permission-scoped endpoints</sub> | <sub>`core/auth.py`, `tests/negative/test_rbac_enforcement.py`</sub> |
+| <sub>Continuous verification</sub> | <sub>Runtime signals prove controls remain active</sub> | <sub>Audit report includes zero-trust rates, quality attestations, deny rate</sub> | <sub>`/api/v1/audit-report` zero-trust section</sub> |
+| <sub>Assume breach + contain blast radius</sub> | <sub>Treat unsafe inputs as hostile by default</sub> | <sub>Block injection/secret payloads and sanitize audit records</sub> | <sub>`guardrails/input_guard.py`, `guardrails/output_guard.py`, `tests/integration/test_audit_trail.py`</sub> |
 
 The release dashboard now includes a dedicated `zero_trust` section with:
 - `posture`
@@ -1104,14 +1104,14 @@ This makes zero-trust status measurable release-over-release instead of purely d
 
 ### Requirements-to-Implementation Mapping
 
-| Requirement (README) | Test (pytest) | Security Check | Quality Gate | Coverage |
+| <sub>Requirement (README)</sub> | <sub>Test (pytest)</sub> | <sub>Security Check</sub> | <sub>Quality Gate</sub> | <sub>Coverage</sub> |
 |---|---|---|---|---|
-| "Guarantee base-before-subclass order" | test_topological_sort.py (16 tests) | Klocwork scan | SonarQube: no high issues | 95%+ on project_translator.py |
-| "Detect circular dependencies" | test_circular_dependencies.py (4 tests) | Bandit: no unsafe loops | No tech debt on Kahn logic | 100% cycle path |
-| "Block injection patterns" | test_prompt_injection.py (5 tests) | Klocwork CWE-89, CWE-95 | SonarQube security hotspots | 100% on input_guard patterns |
-| "Redact secrets from output" | test_forbidden_patterns.py (4 tests) | Bandit hardcoding check | No credential leak in logs | 100% on output_guard.redact() |
-| "Enforce RBAC via JWT" | test_rbac_enforcement.py (4 tests) | Checkmarx token validation | Crypto best practices | 100% on auth.py verify_token |
-| "Policy lock for models/egress" | test_model_blocking.py (3 tests) | Klocwork: whitelist bypass | No bypass paths | 100% on provider_lock.py |
+| <sub>"Guarantee base-before-subclass order"</sub> | <sub>test_topological_sort.py (16 tests)</sub> | <sub>Klocwork scan</sub> | <sub>SonarQube: no high issues</sub> | <sub>95%+ on project_translator.py</sub> |
+| <sub>"Detect circular dependencies"</sub> | <sub>test_circular_dependencies.py (4 tests)</sub> | <sub>Bandit: no unsafe loops</sub> | <sub>No tech debt on Kahn logic</sub> | <sub>100% cycle path</sub> |
+| <sub>"Block injection patterns"</sub> | <sub>test_prompt_injection.py (5 tests)</sub> | <sub>Klocwork CWE-89, CWE-95</sub> | <sub>SonarQube security hotspots</sub> | <sub>100% on input_guard patterns</sub> |
+| <sub>"Redact secrets from output"</sub> | <sub>test_forbidden_patterns.py (4 tests)</sub> | <sub>Bandit hardcoding check</sub> | <sub>No credential leak in logs</sub> | <sub>100% on output_guard.redact()</sub> |
+| <sub>"Enforce RBAC via JWT"</sub> | <sub>test_rbac_enforcement.py (4 tests)</sub> | <sub>Checkmarx token validation</sub> | <sub>Crypto best practices</sub> | <sub>100% on auth.py verify_token</sub> |
+| <sub>"Policy lock for models/egress"</sub> | <sub>test_model_blocking.py (3 tests)</sub> | <sub>Klocwork: whitelist bypass</sub> | <sub>No bypass paths</sub> | <sub>100% on provider_lock.py</sub> |
 
 This table is the **top-to-bottom traceability matrix:** each requirement has a test, security validation, and quality gate.
 
@@ -1127,13 +1127,13 @@ pie title Test File Distribution by Marker Group
   "adversarial" : 4
 ```
 
-| Marker Group | Purpose | Key Benefit |
+| <sub>Marker Group</sub> | <sub>Purpose</sub> | <sub>Key Benefit</sub> |
 |---|---|---|
-| unit | Algorithmic correctness for parsing/graph/order | Fast feedback on core logic |
-| integration | API request/response and contract validation | Catches wiring and schema regressions |
-| correctness | Python output structure and signature quality | Protects translation fidelity |
-| negative | Policy and access-control enforcement | Prevents unsafe execution paths |
-| adversarial | Injection and malformed input hardening | Reduces attack-surface risk |
+| <sub>unit</sub> | <sub>Algorithmic correctness for parsing/graph/order</sub> | <sub>Fast feedback on core logic</sub> |
+| <sub>integration</sub> | <sub>API request/response and contract validation</sub> | <sub>Catches wiring and schema regressions</sub> |
+| <sub>correctness</sub> | <sub>Python output structure and signature quality</sub> | <sub>Protects translation fidelity</sub> |
+| <sub>negative</sub> | <sub>Policy and access-control enforcement</sub> | <sub>Prevents unsafe execution paths</sub> |
+| <sub>adversarial</sub> | <sub>Injection and malformed input hardening</sub> | <sub>Reduces attack-surface risk</sub> |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -1149,72 +1149,72 @@ pie title Test File Distribution by Marker Group
 
 ### Core Runtime & Test Framework Dependencies
 
-| Tool | Version | Purpose | SCI/SCIF Status | Restrictions/Notes |
+| <sub>Tool</sub> | <sub>Version</sub> | <sub>Purpose</sub> | <sub>SCI/SCIF Status</sub> | <sub>Restrictions/Notes</sub> |
 |---|---|---|---|---|
-| **Python** | 3.11+ | Runtime interpreter | 🟢 **APPROVED** | Open-source, widely used in government. Requires system-level deployment controls. |
-| **pytest** | 8.0+ | Test framework | 🟢 **APPROVED** | Open-source, MIT license. Standard in Python security testing. No external data transmission. |
-| **pytest-asyncio** | 0.23+ | Async test support | 🟢 **APPROVED** | Open-source, BSD license. Minimal attack surface. |
-| **httpx** | 0.27+ | HTTP client for API testing | 🟢 **APPROVED** | Open-source, BSD license. Used for in-process API testing only (no external calls). |
-| **FastAPI** | 0.136+ | Web framework | 🟡 **CONDITIONAL** | Open-source, MIT license. Requires hardened deployment configuration for SCI. Ensure all dependencies are audited. On-prem deployment only. |
-| **cryptography** | 42.0+ | Cryptographic library | 🟢 **APPROVED** | Open-source, dual Apache/BSD license. NIST-standard algorithms. Actively maintained. |
-| **PyJWT** | 2.8+ | JWT signing/verification | 🟢 **APPROVED** | Open-source, MIT license. Minimal, focused functionality. |
-| **Pydantic** | 2.9+ | Data validation | 🟢 **APPROVED** | Open-source, MIT license. No external validation calls. Widely adopted in security projects. |
-| **javalang** | 0.13+ | Java parser | 🟢 **APPROVED** | Open-source, BSD license. Local parsing only, no network access. |
+| <sub>**Python**</sub> | <sub>3.11+</sub> | <sub>Runtime interpreter</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, widely used in government. Requires system-level deployment controls.</sub> |
+| <sub>**pytest**</sub> | <sub>8.0+</sub> | <sub>Test framework</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, MIT license. Standard in Python security testing. No external data transmission.</sub> |
+| <sub>**pytest-asyncio**</sub> | <sub>0.23+</sub> | <sub>Async test support</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, BSD license. Minimal attack surface.</sub> |
+| <sub>**httpx**</sub> | <sub>0.27+</sub> | <sub>HTTP client for API testing</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, BSD license. Used for in-process API testing only (no external calls).</sub> |
+| <sub>**FastAPI**</sub> | <sub>0.136+</sub> | <sub>Web framework</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>Open-source, MIT license. Requires hardened deployment configuration for SCI. Ensure all dependencies are audited. On-prem deployment only.</sub> |
+| <sub>**cryptography**</sub> | <sub>42.0+</sub> | <sub>Cryptographic library</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, dual Apache/BSD license. NIST-standard algorithms. Actively maintained.</sub> |
+| <sub>**PyJWT**</sub> | <sub>2.8+</sub> | <sub>JWT signing/verification</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, MIT license. Minimal, focused functionality.</sub> |
+| <sub>**Pydantic**</sub> | <sub>2.9+</sub> | <sub>Data validation</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, MIT license. No external validation calls. Widely adopted in security projects.</sub> |
+| <sub>**javalang**</sub> | <sub>0.13+</sub> | <sub>Java parser</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, BSD license. Local parsing only, no network access.</sub> |
 
 ### Static Analysis & Security Scanning Tools (SAST/SCA)
 
-| Tool | Purpose | SCI/SCIF Status | Restrictions/Notes | Recommended? |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>SCI/SCIF Status</sub> | <sub>Restrictions/Notes</sub> | <sub>Recommended?</sub> |
 |---|---|---|---|---|
-| **Klocwork** (Perforce) | SAST - vulnerabilities, code quality | 🟢 **APPROVED** | Enterprise tool explicitly used by aerospace/defense. ISO 27001 certified. TÜV-SÜD certified. Commercial license required. | ✅ **YES** - Preferred for classified environments |
-| **SonarQube** | Code quality & maintainability | 🟡 **CONDITIONAL** | On-prem deployment: **APPROVED**. Cloud (SonarCloud): **NOT APPROVED**. Requires air-gapped or internal-only instance. | ⚠️ On-prem only |
-| **Checkmarx** (SAST) | Enterprise vulnerability scanning | 🟢 **APPROVED** | Explicitly targets government/defense. Supports on-prem. Commercial license required. | ✅ **YES** - Enterprise-grade SAST |
-| **Coverity** (Synopsys) | Deep static analysis | 🟢 **APPROVED** | Defense/aerospace standard tool. Commercial license required. Supports on-prem deployment. | ✅ **YES** - Advanced static analysis |
-| **Bandit** | Python-specific security scanning | 🟢 **APPROVED** | Open-source, Apache 2.0 license. Lightweight, local execution only. | ✅ **YES** - Lightweight pre-commit check |
-| **Pylint** | Python linting & style | 🟢 **APPROVED** | Open-source, GPL license. No external calls. Standard in Python ecosystem. | ✅ **YES** - Pre-commit linting |
-| **pip-audit** | Python dependency vulnerability scanning | 🟢 **APPROVED** | Open-source, MIT license. Local scanning, no remote calls by default. | ✅ **YES** - Lightweight dependency audit |
-| **OWASP Dependency-Check** | Dependency vulnerability scanner | 🟢 **APPROVED** | Open-source, Apache 2.0 license. Can run air-gapped with offline DB. | ✅ **YES** - Comprehensive SCA |
-| **Black Duck** (Synopsys) | License & composition analysis | 🟡 **CONDITIONAL** | Commercial tool with on-prem option. Requires licensing agreement for classified use. | ⚠️ On-prem with variance |
-| **Snyk** | Dependency scanning SaaS | 🔴 **NOT APPROVED** | Cloud-based SaaS. Data transmission to external service prohibited for SCI. Unapproved for classified use. | ❌ **NO** - Do not use |
+| <sub>**Klocwork** (Perforce)</sub> | <sub>SAST - vulnerabilities, code quality</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Enterprise tool explicitly used by aerospace/defense. ISO 27001 certified. TÜV-SÜD certified. Commercial license required.</sub> | <sub>✅ **YES** - Preferred for classified environments</sub> |
+| <sub>**SonarQube**</sub> | <sub>Code quality & maintainability</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>On-prem deployment: **APPROVED**. Cloud (SonarCloud): **NOT APPROVED**. Requires air-gapped or internal-only instance.</sub> | <sub>⚠️ On-prem only</sub> |
+| <sub>**Checkmarx** (SAST)</sub> | <sub>Enterprise vulnerability scanning</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Explicitly targets government/defense. Supports on-prem. Commercial license required.</sub> | <sub>✅ **YES** - Enterprise-grade SAST</sub> |
+| <sub>**Coverity** (Synopsys)</sub> | <sub>Deep static analysis</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Defense/aerospace standard tool. Commercial license required. Supports on-prem deployment.</sub> | <sub>✅ **YES** - Advanced static analysis</sub> |
+| <sub>**Bandit**</sub> | <sub>Python-specific security scanning</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, Apache 2.0 license. Lightweight, local execution only.</sub> | <sub>✅ **YES** - Lightweight pre-commit check</sub> |
+| <sub>**Pylint**</sub> | <sub>Python linting & style</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, GPL license. No external calls. Standard in Python ecosystem.</sub> | <sub>✅ **YES** - Pre-commit linting</sub> |
+| <sub>**pip-audit**</sub> | <sub>Python dependency vulnerability scanning</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, MIT license. Local scanning, no remote calls by default.</sub> | <sub>✅ **YES** - Lightweight dependency audit</sub> |
+| <sub>**OWASP Dependency-Check**</sub> | <sub>Dependency vulnerability scanner</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, Apache 2.0 license. Can run air-gapped with offline DB.</sub> | <sub>✅ **YES** - Comprehensive SCA</sub> |
+| <sub>**Black Duck** (Synopsys)</sub> | <sub>License & composition analysis</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>Commercial tool with on-prem option. Requires licensing agreement for classified use.</sub> | <sub>⚠️ On-prem with variance</sub> |
+| <sub>**Snyk**</sub> | <sub>Dependency scanning SaaS</sub> | <sub>🔴 **NOT APPROVED**</sub> | <sub>Cloud-based SaaS. Data transmission to external service prohibited for SCI. Unapproved for classified use.</sub> | <sub>❌ **NO** - Do not use</sub> |
 
 ### Testing & Performance Measurement Tools
 
-| Tool | Purpose | SCI/SCIF Status | Restrictions/Notes | Recommended? |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>SCI/SCIF Status</sub> | <sub>Restrictions/Notes</sub> | <sub>Recommended?</sub> |
 |---|---|---|---|---|
-| **pytest-cov** | Code coverage measurement | 🟢 **APPROVED** | Open-source, BSD license. Local execution only. Generates coverage reports. | ✅ **YES** - Essential for V&V |
-| **Codecov** | Coverage tracking SaaS | 🔴 **NOT APPROVED** | Cloud-based service. Transmits coverage data to external servers. Not approved for SCI environments. | ❌ **NO** - Do not use |
-| **Datadog** | APM & monitoring SaaS | 🔴 **NOT APPROVED** | Cloud SaaS. Continuous data transmission to external servers. Classified data cannot be sent to Datadog. | ❌ **NO** - Do not use |
-| **LoadRunner** (Micro Focus/OpenText) | Performance & load testing | 🟡 **CONDITIONAL** | On-prem/self-hosted: **APPROVED** with proper security hardening. Cloud version: **NOT APPROVED**. Commercial license required. | ⚠️ On-prem only |
-| **Stryker** | Mutation testing (Python/Java) | 🟢 **APPROVED** | Open-source, Apache 2.0 license. Runs locally, no external calls. | ✅ **YES** - Test quality verification |
-| **PIT** | Mutation testing for Java bytecode | 🟢 **APPROVED** | Open-source, Apache 2.0 license. Local execution only. | ✅ **YES** - For Java parity testing |
+| <sub>**pytest-cov**</sub> | <sub>Code coverage measurement</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, BSD license. Local execution only. Generates coverage reports.</sub> | <sub>✅ **YES** - Essential for V&V</sub> |
+| <sub>**Codecov**</sub> | <sub>Coverage tracking SaaS</sub> | <sub>🔴 **NOT APPROVED**</sub> | <sub>Cloud-based service. Transmits coverage data to external servers. Not approved for SCI environments.</sub> | <sub>❌ **NO** - Do not use</sub> |
+| <sub>**Datadog**</sub> | <sub>APM & monitoring SaaS</sub> | <sub>🔴 **NOT APPROVED**</sub> | <sub>Cloud SaaS. Continuous data transmission to external servers. Classified data cannot be sent to Datadog.</sub> | <sub>❌ **NO** - Do not use</sub> |
+| <sub>**LoadRunner** (Micro Focus/OpenText)</sub> | <sub>Performance & load testing</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>On-prem/self-hosted: **APPROVED** with proper security hardening. Cloud version: **NOT APPROVED**. Commercial license required.</sub> | <sub>⚠️ On-prem only</sub> |
+| <sub>**Stryker**</sub> | <sub>Mutation testing (Python/Java)</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, Apache 2.0 license. Runs locally, no external calls.</sub> | <sub>✅ **YES** - Test quality verification</sub> |
+| <sub>**PIT**</sub> | <sub>Mutation testing for Java bytecode</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, Apache 2.0 license. Local execution only.</sub> | <sub>✅ **YES** - For Java parity testing</sub> |
 
 ### Requirements Traceability & Test Management Tools
 
-| Tool | Purpose | SCI/SCIF Status | Restrictions/Notes | Recommended? |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>SCI/SCIF Status</sub> | <sub>Restrictions/Notes</sub> | <sub>Recommended?</sub> |
 |---|---|---|---|---|
-| **TestRail** | Test management & traceability | 🟡 **CONDITIONAL** | Self-hosted/on-prem: **APPROVED** with proper security controls. Cloud version: **NOT APPROVED**. Proprietary, commercial license. | ⚠️ On-prem with security review |
-| **Jira Xray** | Test management within Jira | 🟡 **CONDITIONAL** | On-prem Jira: **APPROVED**. Cloud Jira: **NOT APPROVED** for SCI data. Proprietary plugin, commercial license. | ⚠️ On-prem only |
-| **Azure DevOps Test Plans** | Requirements & test traceability | 🟡 **CONDITIONAL** | On-prem: **APPROVED** (requires Azure DevOps Server). Cloud (azure.com): **NOT APPROVED** for SCI. | ⚠️ On-prem only |
-| **ReqIF Editor** | Requirements interchange format | 🟢 **APPROVED** | Open-source, EPL license. Local file-based tool, no external connections. | ✅ **YES** - For requirements management |
+| <sub>**TestRail**</sub> | <sub>Test management & traceability</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>Self-hosted/on-prem: **APPROVED** with proper security controls. Cloud version: **NOT APPROVED**. Proprietary, commercial license.</sub> | <sub>⚠️ On-prem with security review</sub> |
+| <sub>**Jira Xray**</sub> | <sub>Test management within Jira</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>On-prem Jira: **APPROVED**. Cloud Jira: **NOT APPROVED** for SCI data. Proprietary plugin, commercial license.</sub> | <sub>⚠️ On-prem only</sub> |
+| <sub>**Azure DevOps Test Plans**</sub> | <sub>Requirements & test traceability</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>On-prem: **APPROVED** (requires Azure DevOps Server). Cloud (azure.com): **NOT APPROVED** for SCI.</sub> | <sub>⚠️ On-prem only</sub> |
+| <sub>**ReqIF Editor**</sub> | <sub>Requirements interchange format</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, EPL license. Local file-based tool, no external connections.</sub> | <sub>✅ **YES** - For requirements management</sub> |
 
 ### DevOps & Continuous Integration (CI/CD)
 
-| Tool | Purpose | SCI/SCIF Status | Restrictions/Notes | Recommended? |
+| <sub>Tool</sub> | <sub>Purpose</sub> | <sub>SCI/SCIF Status</sub> | <sub>Restrictions/Notes</sub> | <sub>Recommended?</sub> |
 |---|---|---|---|---|
-| **GitHub Actions** | Cloud-hosted CI/CD | 🔴 **NOT APPROVED** | Cloud-hosted service. Builds and artifacts transmitted to GitHub servers. Not approved for SCI code/data. | ❌ **NO** - Use on-prem CI/CD |
-| **Jenkins** | On-prem CI/CD automation | 🟢 **APPROVED** | Open-source, MIT license. Can be air-gapped or on-prem only. Widely used in government. | ✅ **YES** - Preferred CI/CD for SCI |
-| **GitLab CI** (Cloud) | Cloud-hosted CI/CD | 🔴 **NOT APPROVED** | Cloud-hosted. Not approved for SCI code transmission. | ❌ **NO** - Use on-prem option |
-| **GitLab CI** (Self-Hosted) | Self-hosted CI/CD | 🟡 **CONDITIONAL** | On-prem deployment: **APPROVED** with proper air-gapping. Proprietary core, open-source options available. | ⚠️ On-prem with security review |
+| <sub>**GitHub Actions**</sub> | <sub>Cloud-hosted CI/CD</sub> | <sub>🔴 **NOT APPROVED**</sub> | <sub>Cloud-hosted service. Builds and artifacts transmitted to GitHub servers. Not approved for SCI code/data.</sub> | <sub>❌ **NO** - Use on-prem CI/CD</sub> |
+| <sub>**Jenkins**</sub> | <sub>On-prem CI/CD automation</sub> | <sub>🟢 **APPROVED**</sub> | <sub>Open-source, MIT license. Can be air-gapped or on-prem only. Widely used in government.</sub> | <sub>✅ **YES** - Preferred CI/CD for SCI</sub> |
+| <sub>**GitLab CI** (Cloud)</sub> | <sub>Cloud-hosted CI/CD</sub> | <sub>🔴 **NOT APPROVED**</sub> | <sub>Cloud-hosted. Not approved for SCI code transmission.</sub> | <sub>❌ **NO** - Use on-prem option</sub> |
+| <sub>**GitLab CI** (Self-Hosted)</sub> | <sub>Self-hosted CI/CD</sub> | <sub>🟡 **CONDITIONAL**</sub> | <sub>On-prem deployment: **APPROVED** with proper air-gapping. Proprietary core, open-source options available.</sub> | <sub>⚠️ On-prem with security review</sub> |
 
 ### Summary: Compliance Status by Category
 
-| Category | Approved Count | Conditional Count | Not Approved Count | Recommendation |
+| <sub>Category</sub> | <sub>Approved Count</sub> | <sub>Conditional Count</sub> | <sub>Not Approved Count</sub> | <sub>Recommendation</sub> |
 |---|---|---|---|---|
-| **Core Dependencies** | 8/8 | 1 | 0 | Use all core deps. Harden FastAPI deployment. |
-| **Static Analysis (SAST/SCA)** | 5/9 | 2 | 2 | Use Klocwork, Checkmarx, Coverity as primary SAST. Avoid Snyk cloud. |
-| **Testing & Performance** | 4/6 | 1 | 1 | Use pytest-cov and mutation testing. Avoid Codecov/Datadog cloud. |
-| **Requirements & Test Mgmt** | 1/4 | 3 | 0 | Use ReqIF or on-prem TestRail/Jira. Avoid cloud services. |
-| **CI/CD** | 1/4 | 1 | 2 | Use Jenkins on-prem. Avoid GitHub Actions and cloud CI. |
-| **TOTAL** | 19/31 | 8/31 | 5/31 | **Buildable with APPROVED tools. CONDITIONAL tools need variance.** |
+| <sub>**Core Dependencies**</sub> | <sub>8/8</sub> | <sub>1</sub> | <sub>0</sub> | <sub>Use all core deps. Harden FastAPI deployment.</sub> |
+| <sub>**Static Analysis (SAST/SCA)**</sub> | <sub>5/9</sub> | <sub>2</sub> | <sub>2</sub> | <sub>Use Klocwork, Checkmarx, Coverity as primary SAST. Avoid Snyk cloud.</sub> |
+| <sub>**Testing & Performance**</sub> | <sub>4/6</sub> | <sub>1</sub> | <sub>1</sub> | <sub>Use pytest-cov and mutation testing. Avoid Codecov/Datadog cloud.</sub> |
+| <sub>**Requirements & Test Mgmt**</sub> | <sub>1/4</sub> | <sub>3</sub> | <sub>0</sub> | <sub>Use ReqIF or on-prem TestRail/Jira. Avoid cloud services.</sub> |
+| <sub>**CI/CD**</sub> | <sub>1/4</sub> | <sub>1</sub> | <sub>2</sub> | <sub>Use Jenkins on-prem. Avoid GitHub Actions and cloud CI.</sub> |
+| <sub>**TOTAL**</sub> | <sub>19/31</sub> | <sub>8/31</sub> | <sub>5/31</sub> | <sub>**Buildable with APPROVED tools. CONDITIONAL tools need variance.**</sub> |
 
 ### Deployment Guidelines for SCI/SCIF Environments
 
@@ -1238,13 +1238,13 @@ pie title Test File Distribution by Marker Group
 
 If you are currently using NOT APPROVED tools:
 
-| Current Tool | Reason Not Approved | APPROVED Alternative |
+| <sub>Current Tool</sub> | <sub>Reason Not Approved</sub> | <sub>APPROVED Alternative</sub> |
 |---|---|---|
-| **Codecov** | Cloud SaaS, external data transmission | Use local pytest-cov + local artifact storage |
-| **Datadog** | Cloud SaaS, continuous monitoring | Use on-prem ELK, Grafana, or Prometheus stack |
-| **Snyk** | Cloud SaaS, external scanning | Use OWASP Dependency-Check (on-prem) + Bandit |
-| **GitHub Actions** | Cloud CI/CD | Use Jenkins on-prem or GitLab self-hosted |
-| **SonarCloud** | Cloud SaaS | Use SonarQube on-prem instance |
+| <sub>**Codecov**</sub> | <sub>Cloud SaaS, external data transmission</sub> | <sub>Use local pytest-cov + local artifact storage</sub> |
+| <sub>**Datadog**</sub> | <sub>Cloud SaaS, continuous monitoring</sub> | <sub>Use on-prem ELK, Grafana, or Prometheus stack</sub> |
+| <sub>**Snyk**</sub> | <sub>Cloud SaaS, external scanning</sub> | <sub>Use OWASP Dependency-Check (on-prem) + Bandit</sub> |
+| <sub>**GitHub Actions**</sub> | <sub>Cloud CI/CD</sub> | <sub>Use Jenkins on-prem or GitLab self-hosted</sub> |
+| <sub>**SonarCloud**</sub> | <sub>Cloud SaaS</sub> | <sub>Use SonarQube on-prem instance</sub> |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -1325,11 +1325,11 @@ gantt
   Coverage growth and mutation checks       :r3, 2026-06-01, 2026-09-01
 ```
 
-| Phase | Goals | Target | Status |
+| <sub>Phase</sub> | <sub>Goals</sub> | <sub>Target</sub> | <sub>Status</sub> |
 |---|---|---|---|
-| Core | Preserve dependency and translation order correctness | Q1 2026 | Complete |
-| Security | Broaden adversarial and RBAC scenarios | Q2 2026 | In progress |
-| Expansion | Add mutation testing and richer fixture corpora | Q3 2026 | Planned |
+| <sub>Core</sub> | <sub>Preserve dependency and translation order correctness</sub> | <sub>Q1 2026</sub> | <sub>Complete</sub> |
+| <sub>Security</sub> | <sub>Broaden adversarial and RBAC scenarios</sub> | <sub>Q2 2026</sub> | <sub>In progress</sub> |
+| <sub>Expansion</sub> | <sub>Add mutation testing and richer fixture corpora</sub> | <sub>Q3 2026</sub> | <sub>Planned</sub> |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
